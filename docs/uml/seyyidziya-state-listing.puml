@@ -14,28 +14,29 @@ WITHDRAWN --> PUBLISHED : republish()\n[stock.availableTon > 0]
 CLOSED --> [*] : salt okunur\n(hiçbir değişiklik yok)
 
 note right of DRAFT
-  Tüm alanlar düzenlenebilir.
-  Foto/belge eklenip silinebilir.
+  Tüm alanlar (latitude/longitude dahil)
+  ve photos/documents düzenlenebilir.
   Başkaları göremez (404).
 end note
 
 note right of PUBLISHED
   Düzenlenebilir: description,
   unitPriceTry, minOrderTon,
-  totalQuantityTon (changeTotal).
-  Çap/sınıf değiştirilemez (409).
+  totalQuantityTon (changeTotal),
+  photos (son foto silinemez), documents.
+  Çap/sınıf/konum/enlem/boylam değiştirilemez (409).
 end note
 
 note right of WITHDRAWN
-  Düzenleme serbest.
+  Düzenleme serbest (photos/documents dahil).
   Başkaları göremez (404).
-  Aktif rezervasyon olmadan
-  geçilir.
+  Aktif rezervasyon olmadan geçilir.
 end note
 
 note bottom of CLOSED
   displayStatus = SOLD.
-  Stok tamamen satıldı.
+  Stok tamamen satıldı; photos/documents
+  ekleme ve silme kapalıdır (409).
 end note
 
 @enduml

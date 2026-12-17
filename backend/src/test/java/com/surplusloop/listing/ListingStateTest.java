@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class ListingStateTest {
 
@@ -32,9 +33,12 @@ class ListingStateTest {
         Listing listing = Listing.createDraft(
                 2L, 1L, "Ø16 B500C Test", "Açıklama", spec,
                 new BigDecimal("2.000"), new BigDecimal("21500.00"),
-                "İzmir", "Bornova", "Adres", null, null, ownershipDeclared);
+                "İzmir", "Bornova", "Adres",
+                new BigDecimal("38.450000"), new BigDecimal("27.200000"),
+                ownershipDeclared);
         if (withPhoto) {
-            listing.addPhoto(9001L);
+            ListingPhoto photo = listing.addPhoto(9001L);
+            ReflectionTestUtils.setField(photo, "id", 1L);
         }
         return listing;
     }
@@ -141,5 +145,70 @@ class ListingStateTest {
                 Arguments.of(ListingLifecycle.CLOSED, "delete"),
                 Arguments.of(ListingLifecycle.CLOSED, "editDiameter")
         );
+    }
+
+    @Test
+    @DisplayName("TC-LST-21: PUBLISHED ilanda latitude değişirse INVALID_STATE_TRANSITION fırlatır")
+    void publishedLatitudeChangeThrowsConflict() {
+        Listing listing = newDraft(true, true);
+        listing.publish(AVAILABLE_STOCK, Instant.now());
+
+        assertThatThrownBy(() -> listing.updateLocation(
+                "İzmir", "Bornova", "Adres",
+                new BigDecimal("39.000000"), new BigDecimal("27.200000")))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo("INVALID_STATE_TRANSITION");
+    }
+
+    @Test
+    @DisplayName("TC-LST-22: DRAFT ilanda latitude ve longitude değiştirilebilir")
+    void draftLatitudeChangeSucceeds() {
+        Listing listing = newDraft(true, true);
+
+        var changed = listing.updateLocation(
+                "İzmir", "Bornova", "Adres",
+                new BigDecimal("38.500000"), new BigDecimal("27.250000"));
+
+        assertThat(changed).containsExactly("latitude", "longitude");
+        assertThat(listing.getLatitude()).isEqualByComparingTo("38.500000");
+        assertThat(listing.getLongitude()).isEqualByComparingTo("27.250000");
+    }
+
+    @Test
+    @DisplayName("TC-LST-23: PUBLISHED ilanda farklı scale ile aynı latitude gönderilirse hata vermez")
+    void publishedSameLatitudeDifferentScaleAllowed() {
+        Listing listing = newDraft(true, true);
+        listing.publish(AVAILABLE_STOCK, Instant.now());
+
+        var changed = listing.updateLocation(
+                "İzmir", "Bornova", "Adres",
+                new BigDecimal("38.45"), new BigDecimal("27.2"));
+
+        assertThat(changed).isEmpty();
+    }
+
+    @Test
+    @DisplayName("TC-LST-24: PUBLISHED ilanın son fotoğrafı silinemez (PHOTO_REQUIRED)")
+    void publishedRemoveLastPhotoThrowsConflict() {
+        Listing listing = newDraft(true, true);
+        listing.publish(AVAILABLE_STOCK, Instant.now());
+
+        assertThatThrownBy(() -> listing.removePhoto(1L))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo("PHOTO_REQUIRED");
+    }
+
+    @Test
+    @DisplayName("TC-LST-25: CLOSED ilana fotoğraf ve belge eklenemez (INVALID_STATE_TRANSITION)")
+    void closedAddPhotoAndDocumentThrowsConflict() {
+        Listing listing = newDraft(true, true);
+        listing.transitionTo(ListingLifecycle.CLOSED);
+
+        assertThatThrownBy(() -> listing.addPhoto(9002L))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo("INVALID_STATE_TRANSITION");
+        assertThatThrownBy(() -> listing.addDocument(9003L, DocType.MILL_CERTIFICATE))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo("INVALID_STATE_TRANSITION");
     }
 }

@@ -49,3 +49,15 @@
 - **Sorun / sınırlama:** `ListingFormPage`'de `zodResolver` tip uyumu lokal TypeScript sürümüne göre kontrol edilmelidir.
 - **Ekran görüntüsü:** `screenshots/seyyidziya/2026-12-17-04.png` *(eklenecek)*
 - **Kod konumu:** `frontend/src/features/listing/`
+
+## AI-seyyidziya-05
+- **Tarih:** 2026-12-17
+- **Araç / Model:** Gemini — *(arayüzde görünen tam sürüm adını ekle)*
+- **Amaç:** PR #19 inceleme notları (`seyyidziya-pr19-duzeltmeler.md`) kapsamındaki 4 düzeltme ve `TC-LST-21`–`TC-LST-31` testlerinin eklenmesi
+- **Prompt:** "bu md dosyayi detaylica incele ve yapalim"
+- **Yanıt özeti:** `DraftState`/`PublishedState` editable alan güncellemeleri, `Listing.updateLocation` içinde `compareNullable` tabanlı `latitude`/`longitude` kontrolü, `photos`/`documents` durum kontrolü ve son fotoğraf koruması, `ListingServiceImpl` içinde `store()` öncesi durum kontrolü ile magic-bytes `contentType` doğrulaması (`UNSUPPORTED_FILE_TYPE`), `update()` için değişen alan bazlı audit kaydı, `TC-LST-21`–`TC-LST-31` testleri ve ilgili doküman/UML güncellemeleri hazırlandı.
+- **Kullanım:** `fix/seyyidziya/listing-review-notes` dalında uygulandı.
+- **Doğrulama:** Statik kontrol ve GitHub Actions CI (`backend` + `frontend`) ile doğrulanacak.
+- **Sorun / sınırlama:** Frontend `ListingFormPage.tsx` üzerindeki `isClosed` guard'ı mevcut CI düzeltmelerini korumak için ayrı küçük değişiklik olarak uygulandı.
+- **Ekran görüntüsü:** `screenshots/seyyidziya/2026-12-17-05.png` *(eklenecek)*
+- **Kod konumu:** `backend/src/main/java/com/surplusloop/listing/`, `backend/src/test/java/com/surplusloop/listing/`, `docs/uml/seyyidziya-state-listing.puml`, `docs/design/patterns/state.md`

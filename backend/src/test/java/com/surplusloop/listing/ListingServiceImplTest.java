@@ -18,6 +18,7 @@ import com.surplusloop.contracts.user.Role;
 import com.surplusloop.contracts.user.UserQueryService;
 import com.surplusloop.contracts.user.UserSummary;
 import com.surplusloop.listing.api.dto.CreateListingRequest;
+import com.surplusloop.listing.api.dto.UpdateListingRequest;
 import com.surplusloop.listing.application.ListingMapper;
 import com.surplusloop.listing.application.ListingServiceImpl;
 import com.surplusloop.listing.domain.*;
@@ -149,5 +150,72 @@ class ListingServiceImplTest {
                 .isInstanceOf(ConflictException.class)
                 .extracting("code").isEqualTo("MAX_PHOTOS_EXCEEDED");
         verifyNoInteractions(fileStorageService);
+    }
+
+    @Test
+    @DisplayName("TC-LST-26: CLOSED ilana fotoğraf/belge eklerken dosya store çağrılmadan 409 fırlatır")
+    void addMediaOnClosedListingThrowsBeforeStore() {
+        Listing listing = Listing.createDraft(2L, 1L, "Kapalı İlan", "Açıklama",
+                new RebarSpecification(16, SteelGrade.B500C, LengthType.STANDARD_12M, null, MaterialCondition.SURPLUS_CLEAN, true),
+                new BigDecimal("2.000"), new BigDecimal("21500.00"), "İzmir", "Bornova", null, null, null, true);
+        ReflectionTestUtils.setField(listing, "id", 210L);
+        listing.transitionTo(ListingLifecycle.CLOSED);
+        when(listingRepository.findWithMediaById(210L)).thenReturn(Optional.of(listing));
+        when(currentUserProvider.currentUserId()).thenReturn(2L);
+
+        assertThatThrownBy(() -> service.addPhoto(210L, null))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo("INVALID_STATE_TRANSITION");
+        assertThatThrownBy(() -> service.addDocument(210L, null, DocType.MILL_CERTIFICATE))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo("INVALID_STATE_TRANSITION");
+        verifyNoInteractions(fileStorageService);
+    }
+
+    @Test
+    @DisplayName("TC-LST-27: Fiyat güncellenince AuditService.record bir kez unitPriceTry mesajıyla çağrılır")
+    void updatePriceRecordsAuditOnce() {
+        Listing listing = Listing.createDraft(2L, 1L, "Başlık", "Açıklama",
+                new RebarSpecification(16, SteelGrade.B500C, LengthType.STANDARD_12M, null, MaterialCondition.SURPLUS_CLEAN, true),
+                new BigDecimal("2.000"), new BigDecimal("21500.00"), "İzmir", "Bornova", "Adres", null, null, true);
+        ReflectionTestUtils.setField(listing, "id", 211L);
+        when(listingRepository.findWithMediaById(211L)).thenReturn(Optional.of(listing));
+        when(currentUserProvider.currentUserId()).thenReturn(2L);
+        when(stockService.get(211L))
+                .thenReturn(new StockSnapshot(211L, new BigDecimal("10.000"), BigDecimal.ZERO, BigDecimal.ZERO));
+
+        UpdateListingRequest req = new UpdateListingRequest(
+                "Başlık", "Açıklama", 16, SteelGrade.B500C, LengthType.STANDARD_12M,
+                null, MaterialCondition.SURPLUS_CLEAN, true,
+                new BigDecimal("10.000"), new BigDecimal("2.000"), new BigDecimal("22000.00"),
+                "İzmir", "Bornova", "Adres", null, null, true);
+
+        service.update(211L, req);
+
+        verify(auditService).record(EntityType.LISTING, 211L, "DRAFT", "DRAFT", 2L,
+                "İlan güncellendi: unitPriceTry");
+    }
+
+    @Test
+    @DisplayName("TC-LST-28: Hiçbir alan değişmeyince AuditService.record çağrılmaz")
+    void updateWithoutChangesDoesNotRecordAudit() {
+        Listing listing = Listing.createDraft(2L, 1L, "Başlık", "Açıklama",
+                new RebarSpecification(16, SteelGrade.B500C, LengthType.STANDARD_12M, null, MaterialCondition.SURPLUS_CLEAN, true),
+                new BigDecimal("2.000"), new BigDecimal("21500.00"), "İzmir", "Bornova", "Adres", null, null, true);
+        ReflectionTestUtils.setField(listing, "id", 212L);
+        when(listingRepository.findWithMediaById(212L)).thenReturn(Optional.of(listing));
+        when(currentUserProvider.currentUserId()).thenReturn(2L);
+        when(stockService.get(212L))
+                .thenReturn(new StockSnapshot(212L, new BigDecimal("10.000"), BigDecimal.ZERO, BigDecimal.ZERO));
+
+        UpdateListingRequest req = new UpdateListingRequest(
+                "Başlık", "Açıklama", 16, SteelGrade.B500C, LengthType.STANDARD_12M,
+                null, MaterialCondition.SURPLUS_CLEAN, true,
+                new BigDecimal("10.000"), new BigDecimal("2.000"), new BigDecimal("21500.00"),
+                "İzmir", "Bornova", "Adres", null, null, true);
+
+        service.update(212L, req);
+
+        verify(auditService, never()).record(any(), any(), any(), any(), any(), any());
     }
 }
