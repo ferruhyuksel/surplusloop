@@ -10,12 +10,14 @@ Her yaşam döngüsü durumu, `ListingLifecycleState` arayüzünü uygulayan ayr
 
 | Sınıf | Düzenlenebilir Alanlar | İzinli Geçişler |
 |---|---|---|
-| `DraftState` | Tüm alanlar | `publish` → `PUBLISHED`, `delete` |
-| `PublishedState` | `description`, `unitPriceTry`, `minOrderTon`, `totalQuantityTon` | `withdraw` → `WITHDRAWN` (`reservedTon == 0`), `close` → `CLOSED` |
-| `WithdrawnState` | Tüm alanlar | `republish` → `PUBLISHED` (`availableTon > 0`) |
+| `DraftState` | Tüm alanlar (`latitude`, `longitude`, `photos`, `documents` dahil) | `publish` → `PUBLISHED`, `delete` |
+| `PublishedState` | `description`, `unitPriceTry`, `minOrderTon`, `totalQuantityTon`, `photos`, `documents` | `withdraw` → `WITHDRAWN` (`reservedTon == 0`), `close` → `CLOSED` |
+| `WithdrawnState` | Tüm alanlar (`DraftState.ALL_EDITABLE_FIELDS`) | `republish` → `PUBLISHED` (`availableTon > 0`) |
 | `ClosedState` | Hiçbiri (salt okunur) | Yok |
 
 `ListingStateFactory.of(ListingLifecycle)` ilgili durum nesnesini döner. Varsayılan arayüz metotları `409 ConflictException("INVALID_STATE_TRANSITION", ...)` fırlattığı için her durum sınıfı yalnızca izin verdiği geçişleri override eder.
+
+Fotoğraf ve belgeler de `photos` ve `documents` düzenlenebilir alan adlarıyla State desenine dahildir: `CLOSED` ilanda ekleme ve silme `409 INVALID_STATE_TRANSITION` fırlatır, `PUBLISHED` ilanda ise son fotoğrafın silinmesi `409 PHOTO_REQUIRED` ile engellenir. Dosya yükleme çağrılarında durum kontrolü `FileStorageService.store(...)` öncesinde çalışır; böylece reddedilecek dosya diske yazılmaz.
 
 ## SOLID Katkısı
 
@@ -25,4 +27,4 @@ Her yaşam döngüsü durumu, `ListingLifecycleState` arayüzünü uygulayan ayr
 
 ## Test Doğrulaması
 
-`ListingStateTest` parametrik testi, her `ListingLifecycle` × her işlem kombinasyonunu doğrulayarak izin verilmeyen tüm geçişlerin `INVALID_STATE_TRANSITION` fırlattığını kanıtlar.
+`ListingStateTest` parametrik testi, her `ListingLifecycle` × her işlem kombinasyonunu ve `latitude`/`longitude`/`photos`/`documents` kurallarını doğrulayarak izin verilmeyen tüm geçişlerin `INVALID_STATE_TRANSITION` (son fotoğraf silmede `PHOTO_REQUIRED`) fırlattığını kanıtlar.

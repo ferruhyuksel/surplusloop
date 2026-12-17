@@ -11,7 +11,8 @@ import java.util.Set;
 public final class PublishedState implements ListingLifecycleState {
 
     private static final Set<String> EDITABLE_FIELDS = Set.of(
-            "description", "unitPriceTry", "minOrderTon", "totalQuantityTon"
+            "description", "unitPriceTry", "minOrderTon", "totalQuantityTon",
+            "photos", "documents"
     );
 
     @Override

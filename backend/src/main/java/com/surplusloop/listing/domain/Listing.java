@@ -2,6 +2,7 @@ package com.surplusloop.listing.domain;
 
 import com.surplusloop.common.BaseEntity;
 import com.surplusloop.common.exception.ConflictException;
+import com.surplusloop.common.exception.NotFoundException;
 import com.surplusloop.contracts.listing.ListingLifecycle;
 import com.surplusloop.contracts.stock.StockSnapshot;
 import com.surplusloop.listing.domain.state.ListingLifecycleState;
@@ -16,6 +17,7 @@ import java.util.Objects;
 
 /**
  * Listing aggregate root. Content and lifecycle live here; quantities live in StockService (Emircan).
+ * // AI-assisted: docs/ai-log/seyyidziya.md#AI-seyyidziya-05
  */
 @Entity
 @Table(name = "listings")
@@ -115,79 +117,110 @@ public class Listing extends BaseEntity {
         return ListingStateFactory.of(this.lifecycle);
     }
 
-    public void updateTitle(String newTitle) {
+    public boolean updateTitle(String newTitle) {
         if (!Objects.equals(this.title, newTitle)) {
             state().ensureEditable("title");
             this.title = newTitle;
+            return true;
         }
+        return false;
     }
 
-    public void updateDescription(String newDescription) {
+    public boolean updateDescription(String newDescription) {
         if (!Objects.equals(this.description, newDescription)) {
             state().ensureEditable("description");
             this.description = newDescription;
+            return true;
         }
+        return false;
     }
 
-    public void updateSpecification(RebarSpecification newSpec) {
+    public List<String> updateSpecification(RebarSpecification newSpec) {
+        List<String> changed = new ArrayList<>();
         if (!Objects.equals(this.specification.getDiameterMm(), newSpec.getDiameterMm())) {
             state().ensureEditable("diameterMm");
+            changed.add("diameterMm");
         }
         if (!Objects.equals(this.specification.getSteelGrade(), newSpec.getSteelGrade())) {
             state().ensureEditable("steelGrade");
+            changed.add("steelGrade");
         }
         if (!Objects.equals(this.specification.getLengthType(), newSpec.getLengthType())) {
             state().ensureEditable("lengthType");
+            changed.add("lengthType");
         }
         if (compareNullable(this.specification.getAvgLengthM(), newSpec.getAvgLengthM()) != 0) {
             state().ensureEditable("avgLengthM");
+            changed.add("avgLengthM");
         }
         if (!Objects.equals(this.specification.getMaterialCondition(), newSpec.getMaterialCondition())) {
             state().ensureEditable("materialCondition");
+            changed.add("materialCondition");
         }
         if (this.specification.isHasMillCertificate() != newSpec.isHasMillCertificate()) {
             state().ensureEditable("hasMillCertificate");
+            changed.add("hasMillCertificate");
         }
         this.specification = newSpec;
+        return changed;
     }
 
-    public void updateMinOrderTon(BigDecimal newMinOrderTon) {
+    public boolean updateMinOrderTon(BigDecimal newMinOrderTon) {
         if (this.minOrderTon.compareTo(newMinOrderTon) != 0) {
             state().ensureEditable("minOrderTon");
             this.minOrderTon = newMinOrderTon;
+            return true;
         }
+        return false;
     }
 
-    public void updateUnitPriceTry(BigDecimal newUnitPriceTry) {
+    public boolean updateUnitPriceTry(BigDecimal newUnitPriceTry) {
         if (this.unitPriceTry.compareTo(newUnitPriceTry) != 0) {
             state().ensureEditable("unitPriceTry");
             this.unitPriceTry = newUnitPriceTry;
+            return true;
         }
+        return false;
     }
 
-    public void updateLocation(String newCity, String newDistrict, String newAddressLine,
-                               BigDecimal newLat, BigDecimal newLng) {
+    public List<String> updateLocation(String newCity, String newDistrict, String newAddressLine,
+                                       BigDecimal newLat, BigDecimal newLng) {
+        List<String> changed = new ArrayList<>();
         if (!Objects.equals(this.city, newCity)) {
             state().ensureEditable("city");
             this.city = newCity;
+            changed.add("city");
         }
         if (!Objects.equals(this.district, newDistrict)) {
             state().ensureEditable("district");
             this.district = newDistrict;
+            changed.add("district");
         }
         if (!Objects.equals(this.addressLine, newAddressLine)) {
             state().ensureEditable("addressLine");
             this.addressLine = newAddressLine;
+            changed.add("addressLine");
         }
-        this.latitude = newLat;
-        this.longitude = newLng;
+        if (compareNullable(this.latitude, newLat) != 0) {
+            state().ensureEditable("latitude");
+            this.latitude = newLat;
+            changed.add("latitude");
+        }
+        if (compareNullable(this.longitude, newLng) != 0) {
+            state().ensureEditable("longitude");
+            this.longitude = newLng;
+            changed.add("longitude");
+        }
+        return changed;
     }
 
-    public void updateOwnershipDeclared(boolean declared) {
+    public boolean updateOwnershipDeclared(boolean declared) {
         if (this.ownershipDeclared != declared) {
             state().ensureEditable("ownershipDeclared");
             this.ownershipDeclared = declared;
+            return true;
         }
+        return false;
     }
 
     public void publish(StockSnapshot stock, Instant now) {
@@ -222,6 +255,7 @@ public class Listing extends BaseEntity {
     }
 
     public ListingPhoto addPhoto(Long fileId) {
+        state().ensureEditable("photos");
         if (photos.size() >= MAX_PHOTOS) {
             throw new ConflictException("MAX_PHOTOS_EXCEEDED",
                     "Bir ilana en fazla " + MAX_PHOTOS + " fotoğraf eklenebilir.");
@@ -233,13 +267,20 @@ public class Listing extends BaseEntity {
     }
 
     public void removePhoto(Long photoId) {
-        boolean removed = photos.removeIf(p -> Objects.equals(p.getId(), photoId));
-        if (!removed) {
-            throw new com.surplusloop.common.exception.NotFoundException("Photo " + photoId + " not found");
+        state().ensureEditable("photos");
+        ListingPhoto target = photos.stream()
+                .filter(p -> Objects.equals(p.getId(), photoId))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Photo " + photoId + " not found"));
+        if (this.lifecycle == ListingLifecycle.PUBLISHED && photos.size() <= 1) {
+            throw new ConflictException("PHOTO_REQUIRED",
+                    "Yayındaki ilanın son fotoğrafı silinemez.");
         }
+        photos.remove(target);
     }
 
     public ListingDocument addDocument(Long fileId, DocType docType) {
+        state().ensureEditable("documents");
         ListingDocument doc = new ListingDocument(this, fileId, docType);
         documents.add(doc);
         return doc;

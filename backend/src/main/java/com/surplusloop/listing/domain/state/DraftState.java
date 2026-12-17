@@ -13,7 +13,9 @@ public final class DraftState implements ListingLifecycleState {
     public static final Set<String> ALL_EDITABLE_FIELDS = Set.of(
             "title", "description", "diameterMm", "steelGrade", "lengthType", "avgLengthM",
             "materialCondition", "hasMillCertificate", "minOrderTon", "unitPriceTry",
-            "totalQuantityTon", "city", "district", "addressLine", "ownershipDeclared"
+            "totalQuantityTon", "city", "district", "addressLine",
+            "latitude", "longitude", "ownershipDeclared",
+            "photos", "documents"
     );
 
     @Override
