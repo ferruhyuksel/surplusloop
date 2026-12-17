@@ -377,7 +377,7 @@ export function ListingFormPage(): JSX.Element {
             </Grid>
             <Grid item xs={12}>
               <Alert severity="info">
-                Tahmini toplam değer: <strong><MoneyText amount={totalTon * unitPrice} /></strong>
+                Tahmini toplam değer: <strong><MoneyText value={totalTon * unitPrice} /></strong>
               </Alert>
             </Grid>
           </Grid>

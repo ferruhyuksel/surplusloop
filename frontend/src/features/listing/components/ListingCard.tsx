@@ -16,7 +16,7 @@ import { MoneyText } from '../../../shared/components/MoneyText';
 import { StatusChip } from '../../../shared/components/StatusChip';
 import { TonText } from '../../../shared/components/TonText';
 import type { ListingSummary } from '../../../shared/contracts';
-import { CONDITION_LABEL, DISPLAY_STATUS_LABEL } from '../types';
+import { CONDITION_LABEL } from '../types';
 
 /**
  * Shared ListingCard matching Appendix E.2 signature verbatim.
@@ -50,7 +50,6 @@ export function ListingCard(props: {
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
             <StatusChip
               status={listing.displayStatus}
-              label={DISPLAY_STATUS_LABEL[listing.displayStatus]}
             />
             {listing.hasMillCertificate && (
               <Chip
@@ -73,7 +72,7 @@ export function ListingCard(props: {
 
           <Stack direction="row" justifyContent="space-between" alignItems="baseline">
             <Typography variant="h6" color="primary.main" fontWeight={700}>
-              <MoneyText amount={listing.unitPriceTry} />
+              <MoneyText value={listing.unitPriceTry} />
               <Typography component="span" variant="caption" color="text.secondary">
                 {' '}
                 / ton

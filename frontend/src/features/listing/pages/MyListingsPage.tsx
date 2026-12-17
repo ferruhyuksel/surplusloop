@@ -25,7 +25,6 @@ import { StatusChip } from '../../../shared/components/StatusChip';
 import { TonText } from '../../../shared/components/TonText';
 import type { ListingDisplayStatus } from '../../../shared/contracts';
 import { fetchMyListings } from '../api';
-import { DISPLAY_STATUS_LABEL } from '../types';
 
 const TABS: { label: string; value: ListingDisplayStatus | 'ALL' }[] = [
   { label: 'Tümü', value: 'ALL' },
@@ -49,7 +48,7 @@ export function MyListingsPage(): JSX.Element {
       <PageHeader
         title="İlanlarım"
         subtitle="Oluşturduğunuz tüm taslak, yayınlı ve geçmiş ilanları buradan yönetebilirsiniz."
-        action={
+        actions={
           <Button component={RouterLink} to="/listings/new" variant="contained" startIcon={<AddIcon />}>
             Yeni İlan
           </Button>
@@ -107,14 +106,13 @@ export function MyListingsPage(): JSX.Element {
                   <TableCell>
                     <StatusChip
                       status={item.displayStatus}
-                      label={DISPLAY_STATUS_LABEL[item.displayStatus]}
                     />
                   </TableCell>
                   <TableCell align="right">
                     <TonText value={item.availableTon} /> / <TonText value={item.stock.totalTon} />
                   </TableCell>
                   <TableCell align="right">
-                    <MoneyText amount={item.unitPriceTry} />
+                    <MoneyText value={item.unitPriceTry} />
                   </TableCell>
                   <TableCell align="right">
                     <Stack direction="row" spacing={1} justifyContent="flex-end">

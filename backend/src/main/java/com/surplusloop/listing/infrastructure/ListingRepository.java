@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ListingRepository extends JpaRepository<Listing, Long> {
 
-    @EntityGraph(attributePaths = {"photos", "documents"})
+    @EntityGraph(attributePaths = {"photos"})
     Optional<Listing> findWithMediaById(Long id);
 
     List<Listing> findBySellerIdOrderByCreatedAtDesc(Long sellerId);

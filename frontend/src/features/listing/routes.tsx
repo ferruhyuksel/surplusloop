@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router-dom';
-import { ProtectedRoute } from '../../shared/auth/ProtectedRoute';
+import { ProtectedRoute } from '../../app/ProtectedRoute';
 import { ListingDetailPage } from './pages/ListingDetailPage';
 import { ListingFormPage } from './pages/ListingFormPage';
 import { MyListingsPage } from './pages/MyListingsPage';

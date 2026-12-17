@@ -30,7 +30,6 @@ import {
 } from '../api';
 import { QuantityBar } from '../components/QuantityBar';
 import { SpecTable } from '../components/SpecTable';
-import { DISPLAY_STATUS_LABEL } from '../types';
 
 export function ListingDetailPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
@@ -130,7 +129,6 @@ export function ListingDetailPage(): JSX.Element {
             </Typography>
             <StatusChip
               status={detail.displayStatus}
-              label={DISPLAY_STATUS_LABEL[detail.displayStatus]}
             />
           </Stack>
           <Typography variant="body2" color="text.secondary" mb={2}>
@@ -179,7 +177,7 @@ export function ListingDetailPage(): JSX.Element {
         <Grid item xs={12} md={4}>
           <Paper variant="outlined" sx={{ p: 2.5, mb: 2 }}>
             <Typography variant="h4" color="primary.main" fontWeight={700}>
-              <MoneyText amount={detail.unitPriceTry} />
+              <MoneyText value={detail.unitPriceTry} />
               <Typography component="span" variant="body2" color="text.secondary">
                 {' '}
                 / ton
@@ -240,8 +238,8 @@ export function ListingDetailPage(): JSX.Element {
       <ConfirmDialog
         open={confirmDelete}
         title="Taslak ilanı sil"
-        description="Bu taslak ilan kalıcı olarak silinecek. Devam etmek istiyor musunuz?"
-        onCancel={() => setConfirmDelete(false)}
+        message="Bu taslak ilan kalıcı olarak silinecek. Devam etmek istiyor musunuz?"
+        onClose={() => setConfirmDelete(false)}
         onConfirm={() => {
           setConfirmDelete(false);
           deleteMut.mutate();
