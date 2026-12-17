@@ -1,0 +1,63 @@
+@startuml
+title SurplusLoop — Eşzamanlı Rezervasyon Akışı (Pessimistic Lock — SELECT ... FOR UPDATE)
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+
+actor "Alıcı 1 (BUYER)" as B1
+actor "Alıcı 2 (BUYER)" as B2
+participant "ReservationController" as CTRL
+participant "ReservationServiceImpl" as SVC
+participant "ListingQueryService\n(contract)" as LQ
+participant "ListingStockRepository" as SREPO
+database "PostgreSQL\n(listing_stocks & reservations)" as DB
+participant "AuditService\n(contract)" as AUD
+participant "ApplicationEventPublisher" as EVT
+
+note over DB
+  Başlangıç: listing_id = 1001
+  total = 10.000 t, reserved = 0.000 t, sold = 0.000 t
+  (available = 10.000 t)
+end note
+
+par Aynı anda iki 6.000 tonluk istek
+  B1 -> CTRL : POST /api/listings/1001/reservations\n{ quantityTon: 6.000 }
+  CTRL -> SVC : create(1001, 6.000)
+  SVC -> LQ : getSummary(1001)
+  LQ --> SVC : ListingSummary(PUBLISHED, min=2.000)
+  SVC -> SREPO : findByListingIdForUpdate(1001)
+  SREPO -> DB : BEGIN TX1\nSELECT * FROM listing_stocks\nWHERE listing_id=1001 FOR UPDATE
+  DB --> SREPO : Satır kilitlendi (available=10.000)
+else
+  B2 -> CTRL : POST /api/listings/1001/reservations\n{ quantityTon: 6.000 }
+  CTRL -> SVC : create(1001, 6.000)
+  SVC -> LQ : getSummary(1001)
+  LQ --> SVC : ListingSummary(PUBLISHED, min=2.000)
+  SVC -> SREPO : findByListingIdForUpdate(1001)
+  SREPO -> DB : BEGIN TX2\nSELECT * FROM listing_stocks\nWHERE listing_id=1001 FOR UPDATE
+  note right of DB #FFF3CD
+    TX2, TX1'in satır kilidini
+    bırakmasını BEKLER
+    (lock.timeout = 3000 ms)
+  end note
+end
+
+SVC -> SVC : rules.validate(R1..R5)\n6.000 <= 10.000 ✔
+SVC -> SREPO : stock.reserve(6.000)\nsave(stock)
+SVC -> DB : UPDATE listing_stocks\nSET reserved_ton=6.000, version=version+1\nINSERT INTO reservations (PENDING)
+SVC -> AUD : record(RESERVATION, id, null, PENDING)
+SVC -> EVT : publishEvent(ReservationCreatedEvent)
+SVC -> DB : COMMIT TX1 (satır kilidi serbest)
+SVC --> CTRL : 201 Created (ReservationResponse)
+CTRL --> B1 : 201 Created\n(6.000 t rezerve edildi)
+
+DB --> SREPO : TX2 kilidi aldı — güncel satır okundu\n(reserved=6.000, available=4.000)
+SVC -> SVC : rules.validate(R1..R5)\n6.000 > 4.000 ✘
+SVC -> DB : ROLLBACK TX2
+SVC --> CTRL : ConflictException("INSUFFICIENT_QUANTITY")
+CTRL --> B2 : 409 Conflict\n{"code": "INSUFFICIENT_QUANTITY",\n"message": "Requested 6.000 t but only 4.000 t is available."}
+
+note over DB #D4EDDA
+  Sonuç: reserved=6.000, available=4.000
+  reserved + sold <= total değişmezi korundu.
+end note
+@enduml
