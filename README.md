@@ -60,6 +60,20 @@ Bu filtre **prod profilinde yoktur**.
 | 5 | alici2@surplusloop.test | BUYER |
 | 6 | karma@surplusloop.test | BUYER, SELLER |
 
+## Kimlik doğrulama (JWT)
+```bash
+curl -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' \
+     -d '{"email":"alici1@surplusloop.test","password":"Demo1234"}'
+# → {"token":"eyJ...","expiresInSeconds":28800,"user":{...}}
+curl -H "Authorization: Bearer eyJ..." http://localhost:8080/api/users/me
+```
+- Token 8 saat geçerli. Prod'da `JWT_SECRET` ortam değişkeni (en az 32 byte) **mutlaka** verilmeli.
+- 5 hatalı girişte 5 dk kilit (429). Askıya alınan kullanıcının token'ı anında geçersiz olur.
+- Dosya yükleme: `POST /api/files` (multipart `file`, maks. 5 MB, JPEG/PNG/PDF). İndirme: `GET /api/files/{id}`.
+- Durum geçmişi: `GET /api/audit/{LISTING|RESERVATION|AGREEMENT}/{id}` (taraflar ve ADMIN); frontend'de `<StatusTimeline>`.
+
+Mimari ve güvenlik ayrıntıları: [`docs/design/architecture.md`](docs/design/architecture.md).
+
 ## Testler
 ```bash
 cd backend

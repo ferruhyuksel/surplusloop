@@ -1,0 +1,154 @@
+@startuml ferruh-er-diagram
+' SurplusLoop — ER diyagramı (Ek A şemasından). Sahibi: Ferruh
+' Renk = tablo sahibi: mavi Ferruh, turuncu Seyyidziya, yeşil Emircan, mor Polat, pembe Furkan
+hide circle
+skinparam linetype ortho
+
+entity companies #E3F2FD {
+  * id : BIGSERIAL <<PK>>
+  --
+  * name : VARCHAR(150)
+  * tax_number : VARCHAR(10) <<UQ>>
+  * city : VARCHAR(50)
+  * phone : VARCHAR(20)
+  * company_type : CONTRACTOR | SUPPLIER | OTHER
+}
+
+entity users #E3F2FD {
+  * id : BIGSERIAL <<PK>>
+  --
+  * email : VARCHAR(120) <<UQ>>
+  * password_hash : BCrypt
+  * full_name : VARCHAR(100)
+  company_id : <<FK>>
+  * status : ACTIVE | SUSPENDED
+}
+
+entity user_roles #E3F2FD {
+  * user_id : <<PK, FK>>
+  * role : BUYER | SELLER | ADMIN <<PK>>
+}
+
+entity stored_files #E3F2FD {
+  * id : BIGSERIAL <<PK>>
+  --
+  * original_name
+  * content_type
+  * size_bytes
+  * storage_path : UUID adı
+  uploaded_by : <<FK>>
+}
+
+entity status_history #E3F2FD {
+  * id : BIGSERIAL <<PK>>
+  --
+  * entity_type : LISTING | RESERVATION | AGREEMENT
+  * entity_id
+  from_status
+  * to_status
+  actor_user_id : <<FK>> (NULL = SYSTEM)
+  note
+  * occurred_at
+  .. append-only (trigger) ..
+}
+
+entity listings #FFF3E0 {
+  * id <<PK>>
+  --
+  * seller_id <<FK>>
+  * company_id <<FK>>
+  * title, diameter_mm, steel_grade
+  * length_type, material_condition
+  * min_order_ton, unit_price_try
+  * city, district
+  * lifecycle : DRAFT | PUBLISHED | WITHDRAWN | CLOSED
+}
+
+entity listing_photos #FFF3E0 {
+  * id <<PK>>
+  * listing_id <<FK>>
+  * file_id <<FK>>
+}
+
+entity listing_documents #FFF3E0 {
+  * id <<PK>>
+  * listing_id <<FK>>
+  * file_id <<FK>>
+  * doc_type
+}
+
+entity listing_stocks #E8F5E9 {
+  * listing_id <<PK, FK>>
+  --
+  * total_ton, reserved_ton, sold_ton
+  * version
+  .. CHECK reserved + sold <= total ..
+}
+
+entity reservations #E8F5E9 {
+  * id <<PK>>
+  --
+  * listing_id, buyer_id, seller_id <<FK>>
+  * quantity_ton, unit_price_snapshot
+  * status, expires_at, version
+}
+
+entity saved_searches #F3E5F5 {
+  * id <<PK>>
+  * buyer_id <<FK>>
+  * active
+}
+
+entity notifications #F3E5F5 {
+  * id <<PK>>
+  * recipient_id <<FK>>
+  * type, title, message, is_read
+}
+
+entity sale_agreements #FCE4EC {
+  * id <<PK>>
+  --
+  * reservation_id, listing_id <<FK>>
+  * seller_id, buyer_id <<FK>>
+  * quantity_ton, total_amount_try
+  * status, version
+}
+
+entity deliveries #FCE4EC {
+  * id <<PK>>
+  * agreement_id <<FK, UQ>>
+  proof_file_id <<FK>>
+}
+
+entity commission_configs #FCE4EC {
+  * id <<PK>>
+  * strategy_type, parameters_json, payer, active
+}
+
+entity commission_records #FCE4EC {
+  * id <<PK>>
+  * agreement_id <<FK, UQ>>
+  * commission_amount_try, status
+}
+
+companies ||--o{ users
+users ||--|{ user_roles
+users |o--o{ stored_files
+users |o--o{ status_history
+users ||--o{ listings
+companies ||--o{ listings
+listings ||--o{ listing_photos
+listings ||--o{ listing_documents
+stored_files ||--o{ listing_photos
+stored_files ||--o{ listing_documents
+listings ||--|| listing_stocks
+listings ||--o{ reservations
+users ||--o{ reservations
+users ||--o{ saved_searches
+users ||--o{ notifications
+reservations ||--o{ sale_agreements
+sale_agreements ||--o| deliveries
+stored_files |o--o{ deliveries
+sale_agreements ||--o| commission_records
+users |o--o{ commission_configs
+@enduml
