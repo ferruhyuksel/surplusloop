@@ -1,8 +1,10 @@
 package com.surplusloop.config;
 
 import com.surplusloop.auth.infrastructure.DevHeaderAuthenticationFilter;
+import com.surplusloop.auth.infrastructure.JwtAuthenticationFilter;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -25,7 +27,7 @@ import java.util.List;
  * (Bölüm 8.1) → modül sahiplerinin bu dosyaya dokunmasına gerek yoktur.
  * <p>
  * Filtre zinciri (Chain of Responsibility): DevHeaderAuthenticationFilter (sadece dev/test)
- * → JwtAuthenticationFilter (Sprint 1'de eklenecek) → UsernamePasswordAuthenticationFilter.
+ * → JwtAuthenticationFilter → UsernamePasswordAuthenticationFilter.
  */
 @Configuration
 @EnableMethodSecurity
@@ -48,6 +50,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    ObjectProvider<DevHeaderAuthenticationFilter> devFilter,
+                                                   JwtAuthenticationFilter jwtFilter,
                                                    RestAuthenticationEntryPoint entryPoint,
                                                    RestAccessDeniedHandler accessDeniedHandler) throws Exception {
         http
@@ -69,7 +72,16 @@ public class SecurityConfig {
         if (dev != null) {
             http.addFilterBefore(dev, UsernamePasswordAuthenticationFilter.class);
         }
+        http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class); // dev filtresinden sonra
         return http.build();
+    }
+
+    /** JWT filtresi @Component olduğu için servlet filtresi olarak ikinci kez çalışmasın. */
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter filter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> reg = new FilterRegistrationBean<>(filter);
+        reg.setEnabled(false);
+        return reg;
     }
 
     @Bean
