@@ -19,7 +19,7 @@ INSERT INTO user_roles (user_id, role) VALUES
   (203, 'ADMIN');
 
 INSERT INTO stored_files (id, original_name, content_type, size_bytes, storage_path, uploaded_by) VALUES
-  (210, 'fixture-rebar.jpg', 'image/jpeg', 12000, 'uploads/test/fixture-rebar.jpg', 201);
+  (210, 'fixture-rebar.jpg', 'image/jpeg', 12000, 'test/fixture-rebar.jpg', 201);
 
 -- 201: PUBLISHED (rezerve yok, geri çekilebilir)
 INSERT INTO listings (id, seller_id, company_id, title, description, diameter_mm, steel_grade, length_type,
