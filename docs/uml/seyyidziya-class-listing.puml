@@ -1,0 +1,178 @@
+@startuml seyyidziya-class-listing
+title SurplusLoop — Listing Modülü Sınıf Diyagramı (Seyyidziya)
+skinparam classAttributeIconSize 0
+
+package "contracts.listing" {
+  enum ListingLifecycle {
+    DRAFT
+    PUBLISHED
+    WITHDRAWN
+    CLOSED
+  }
+  enum ListingDisplayStatus {
+    DRAFT
+    AVAILABLE
+    RESERVED
+    SOLD
+    WITHDRAWN
+  }
+  class ListingSummary <<record>> {
+    +id: Long
+    +sellerId: Long
+    +companyId: Long
+    +sellerCompanyName: String
+    +title: String
+    +diameterMm: int
+    +steelGrade: String
+    +lengthType: String
+    +materialCondition: String
+    +hasMillCertificate: boolean
+    +city: String
+    +district: String
+    +unitPriceTry: BigDecimal
+    +minOrderTon: BigDecimal
+    +lifecycle: ListingLifecycle
+    +coverPhotoFileId: Long
+    +publishedAt: Instant
+  }
+  interface ListingQueryService {
+    +getSummary(listingId: Long): ListingSummary
+    +isPublished(listingId: Long): boolean
+  }
+}
+
+package "contracts.stock (Emircan)" {
+  interface StockService {
+    +initialize(listingId: Long, totalTon: BigDecimal)
+    +changeTotal(listingId: Long, newTotalTon: BigDecimal)
+    +get(listingId: Long): StockSnapshot
+    +getAll(ids: Collection<Long>): Map<Long, StockSnapshot>
+  }
+  class StockSnapshot <<record>>
+}
+
+package "contracts.file (Ferruh)" {
+  interface FileStorageService
+}
+
+package "contracts.audit (Ferruh)" {
+  interface AuditService
+}
+
+package "listing.domain" {
+  class Listing {
+    -id: Long
+    -sellerId: Long
+    -companyId: Long
+    -title: String
+    -description: String
+    -specification: RebarSpecification
+    -minOrderTon: BigDecimal
+    -unitPriceTry: BigDecimal
+    -city: String
+    -district: String
+    -addressLine: String
+    -ownershipDeclared: boolean
+    -lifecycle: ListingLifecycle
+    -publishedAt: Instant
+    -version: Long
+    +state(): ListingLifecycleState
+    +edit(cmd, allowedFields)
+    +publish(stock: StockSnapshot, now: Instant)
+    +withdraw(stock: StockSnapshot)
+    +republish(stock: StockSnapshot)
+    +close()
+    +ensureDeletable()
+  }
+
+  class RebarSpecification <<Embeddable>> {
+    -diameterMm: Integer
+    -steelGrade: SteelGrade
+    -lengthType: LengthType
+    -avgLengthM: BigDecimal
+    -materialCondition: MaterialCondition
+    -hasMillCertificate: boolean
+  }
+
+  class ListingPhoto {
+    -id: Long
+    -fileId: Long
+    -sortOrder: int
+  }
+
+  class ListingDocument {
+    -id: Long
+    -fileId: Long
+    -docType: DocType
+  }
+
+  enum SteelGrade {
+    B420C
+    B500C
+  }
+  enum LengthType {
+    STANDARD_12M
+    CUT_PIECES
+  }
+  enum MaterialCondition {
+    NEW_UNUSED
+    SURPLUS_CLEAN
+    LIGHT_SURFACE_RUST
+    BENT_OR_CUT
+  }
+  enum DocType {
+    MILL_CERTIFICATE
+    OWNERSHIP_PROOF
+    OTHER
+  }
+
+  class ListingStatusResolver {
+    +resolve(lifecycle: ListingLifecycle, stock: StockSnapshot): ListingDisplayStatus
+  }
+}
+
+package "listing.domain.state (State Deseni)" {
+  interface ListingLifecycleState {
+    +lifecycle(): ListingLifecycle
+    +editableFields(): Set<String>
+    +ensureEditable(field: String)
+    +publish(listing: Listing, stock: StockSnapshot, now: Instant)
+    +withdraw(listing: Listing, stock: StockSnapshot)
+    +republish(listing: Listing, stock: StockSnapshot)
+    +close(listing: Listing)
+    +ensureDeletable(listing: Listing)
+  }
+  class DraftState
+  class PublishedState
+  class WithdrawnState
+  class ClosedState
+  class ListingStateFactory {
+    +{static} of(lifecycle: ListingLifecycle): ListingLifecycleState
+  }
+
+  ListingLifecycleState <|.. DraftState
+  ListingLifecycleState <|.. PublishedState
+  ListingLifecycleState <|.. WithdrawnState
+  ListingLifecycleState <|.. ClosedState
+  ListingStateFactory ..> ListingLifecycleState : creates
+}
+
+package "listing.application" {
+  class ListingServiceImpl
+  class ListingQueryServiceImpl
+  class ListingSoldOutListener
+}
+
+Listing "1" *-- "1" RebarSpecification
+Listing "1" *-- "0..8" ListingPhoto
+Listing "1" *-- "*" ListingDocument
+Listing ..> ListingStateFactory : uses
+ListingQueryService <|.. ListingQueryServiceImpl
+ListingServiceImpl --> ListingStatusResolver
+ListingServiceImpl --> StockService
+ListingServiceImpl --> FileStorageService
+ListingServiceImpl --> AuditService
+ListingSoldOutListener --> ListingServiceImpl : closes on ListingSoldOutEvent
+ListingStatusResolver ..> StockSnapshot
+
+@enduml
