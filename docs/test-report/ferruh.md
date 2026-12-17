@@ -64,3 +64,13 @@ Ek olarak kit testi `ContextLoadsIT` (6): tüm Ek A tabloları, varsayılan komi
 ## Manuel kontrol (dev profili, gerçek PostgreSQL)
 Ek D kullanıcılarıyla giriş, admin kullanıcı listesi (6), alici2'yi askıya alma → eski token 401 + giriş 403, kayıt (201,
 yeni id 10001 → seed sequence'i doğru), CORS preflight `http://localhost:5173` → 200.
+
+## Temiz kurulum testi (NFR-PORT-01, ≤ 15 dk)
+2026-12-17, `develop` (#18 sonrası), sıfırdan `git clone`, boş Maven önbelleği:
+| Adım | Süre |
+|---|---|
+| Klon | 5 sn |
+| Backend `./mvnw package -DskipTests` (bağımlılıklar indirildi) | 1 dk 54 sn |
+| Frontend `npm ci` + `npm run build` | 18 sn |
+| `./mvnw verify` (unit + 32 IT) | 35 sn — hepsi ✅ |
+JDK/Node/Docker kurulumu ve `postgres:16-alpine` imajının ilk indirmesi ölçüme dahil değil.
