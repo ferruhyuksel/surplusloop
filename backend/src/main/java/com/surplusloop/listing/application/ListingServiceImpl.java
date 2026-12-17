@@ -1,5 +1,6 @@
 package com.surplusloop.listing.application;
 
+import com.surplusloop.common.exception.ConflictException;
 import com.surplusloop.common.exception.ForbiddenException;
 import com.surplusloop.common.exception.NotFoundException;
 import com.surplusloop.common.exception.ValidationException;
@@ -22,10 +23,12 @@ import com.surplusloop.listing.domain.*;
 import com.surplusloop.listing.infrastructure.ListingRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -34,10 +37,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Core listing application service.
- * // AI-assisted: docs/ai-log/seyyidziya.md#AI-seyyidziya-03
+ * // AI-assisted: docs/ai-log/seyyidziya.md#AI-seyyidziya-05
  */
 @Service
 public class ListingServiceImpl implements ListingService {
+
+    private static final Set<String> PHOTO_TYPES = Set.of("image/jpeg", "image/png");
+    private static final Set<String> DOCUMENT_TYPES = Set.of("application/pdf");
 
     private final ListingRepository listingRepository;
     private final StockService stockService;
@@ -110,23 +116,43 @@ public class ListingServiceImpl implements ListingService {
         Long userId = currentUserProvider.currentUserId();
         ensureOwner(listing, userId);
 
-        listing.updateTitle(req.title().trim());
-        listing.updateDescription(req.description());
+        List<String> changedFields = new ArrayList<>();
+        if (listing.updateTitle(req.title().trim())) {
+            changedFields.add("title");
+        }
+        if (listing.updateDescription(req.description())) {
+            changedFields.add("description");
+        }
         RebarSpecification spec = new RebarSpecification(
                 req.diameterMm(), req.steelGrade(), req.lengthType(),
                 req.avgLengthM(), req.materialCondition(), req.hasMillCertificate()
         );
-        listing.updateSpecification(spec);
-        listing.updateMinOrderTon(req.minOrderTon());
-        listing.updateUnitPriceTry(req.unitPriceTry());
-        listing.updateLocation(req.city().trim(), req.district().trim(), req.addressLine(),
-                req.latitude(), req.longitude());
-        listing.updateOwnershipDeclared(req.ownershipDeclared());
+        changedFields.addAll(listing.updateSpecification(spec));
+        if (listing.updateMinOrderTon(req.minOrderTon())) {
+            changedFields.add("minOrderTon");
+        }
+        if (listing.updateUnitPriceTry(req.unitPriceTry())) {
+            changedFields.add("unitPriceTry");
+        }
+        changedFields.addAll(listing.updateLocation(
+                req.city().trim(), req.district().trim(), req.addressLine(),
+                req.latitude(), req.longitude()
+        ));
+        if (listing.updateOwnershipDeclared(req.ownershipDeclared())) {
+            changedFields.add("ownershipDeclared");
+        }
 
         StockSnapshot currentStock = stockService.get(id);
         if (currentStock.totalTon().compareTo(req.totalQuantityTon()) != 0) {
             listing.state().ensureEditable("totalQuantityTon");
             stockService.changeTotal(id, req.totalQuantityTon());
+            changedFields.add("totalQuantityTon");
+        }
+
+        if (!changedFields.isEmpty()) {
+            String lc = listing.getLifecycle().name();
+            auditService.record(EntityType.LISTING, id, lc, lc, userId,
+                    "İlan güncellendi: " + String.join(", ", changedFields));
         }
 
         StockSnapshot updatedStock = stockService.get(id);
@@ -273,11 +299,16 @@ public class ListingServiceImpl implements ListingService {
         Long userId = currentUserProvider.currentUserId();
         ensureOwner(listing, userId);
 
+        listing.state().ensureEditable("photos");
         if (listing.getPhotos().size() >= Listing.MAX_PHOTOS) {
-            throw new com.surplusloop.common.exception.ConflictException("MAX_PHOTOS_EXCEEDED",
+            throw new ConflictException("MAX_PHOTOS_EXCEEDED",
                     "Bir ilana en fazla " + Listing.MAX_PHOTOS + " fotoğraf eklenebilir.");
         }
         StoredFileInfo stored = fileStorageService.store(file, userId);
+        if (!PHOTO_TYPES.contains(stored.contentType())) {
+            throw new ValidationException("UNSUPPORTED_FILE_TYPE",
+                    "Fotoğraf olarak yalnızca JPEG veya PNG yüklenebilir.");
+        }
         ListingPhoto photo = listing.addPhoto(stored.id());
         listingRepository.flush();
         return mapper.toPhotoDto(photo);
@@ -298,7 +329,12 @@ public class ListingServiceImpl implements ListingService {
         Long userId = currentUserProvider.currentUserId();
         ensureOwner(listing, userId);
 
+        listing.state().ensureEditable("documents");
         StoredFileInfo stored = fileStorageService.store(file, userId);
+        if (!DOCUMENT_TYPES.contains(stored.contentType())) {
+            throw new ValidationException("UNSUPPORTED_FILE_TYPE",
+                    "Belge olarak yalnızca PDF yüklenebilir.");
+        }
         ListingDocument doc = listing.addDocument(stored.id(), docType);
         listingRepository.flush();
         return mapper.toDocumentDto(doc);

@@ -78,6 +78,7 @@ export function ListingFormPage(): JSX.Element {
   });
 
   const isPublished = detailQuery.data?.displayStatus === 'AVAILABLE' || detailQuery.data?.displayStatus === 'RESERVED';
+  const isClosed = isEdit && detailQuery.data?.displayStatus === 'SOLD';
 
   const { control, handleSubmit, reset, watch, formState: { errors } } = useForm<ListingFormValues>({
     resolver: zodResolver(schema) as never,
@@ -441,7 +442,7 @@ export function ListingFormPage(): JSX.Element {
                       </MenuItem>
                     ))}
                   </TextField>
-                  <Button component="label" variant="outlined">
+                  <Button component="label" variant="outlined" disabled={isClosed}>
                     PDF Belge Yükle
                     <input type="file" accept="application/pdf" hidden onChange={handleDocUpload} />
                   </Button>
@@ -452,7 +453,7 @@ export function ListingFormPage(): JSX.Element {
         )}
 
         {step === 3 && (
-          <PhotoUploader listingId={createdId} photos={photos} onChange={setPhotos} />
+          <PhotoUploader listingId={createdId} photos={photos} onChange={setPhotos} disabled={isClosed} />
         )}
 
         <Stack direction="row" justifyContent="space-between" mt={4}>
