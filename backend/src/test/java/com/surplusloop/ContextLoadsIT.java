@@ -56,7 +56,7 @@ class ContextLoadsIT extends AbstractIntegrationTest {
 
     @Test
     void devHeaderAuthenticatesRequest() throws Exception {
-        // Henüz controller yok → kimlik geçerse 401 değil 404 ApiError dönmeli
+        // Kimlik geçer; kullanıcı DB'de olmadığı için 404 ApiError (401 değil)
         mvc.perform(get("/api/users/me").with(asUser(4, "BUYER")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
