@@ -8,6 +8,8 @@ export interface AuthContextValue {
   hasAnyRole: (roles: Role[]) => boolean;
   /** Gerçek login (Sprint 1 — Ferruh) bu metodu çağırır. */
   loginWithToken: (token: string, user: CurrentUser) => void;
+  /** Profil güncellenince navbar'daki bilgileri tazelemek için. */
+  updateCurrentUser: (user: CurrentUser) => void;
   /** Sadece dev modu: DevUserSwitcher kullanır. */
   switchDevUser: (user: CurrentUser | null) => void;
   logout: () => void;

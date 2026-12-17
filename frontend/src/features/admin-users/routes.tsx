@@ -1,13 +1,14 @@
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from '../../app/ProtectedRoute';
-import { PlaceholderPage } from '../../shared/components/PlaceholderPage';
-// features/admin-users/routes.tsx — sahibi Ferruh. PlaceholderPage'leri gerçek sayfalarla değiştir.
+import { AdminUsersPage } from './pages/AdminUsersPage';
+
+// features/admin-users/routes.tsx — sahibi Ferruh
 export const adminUsersRoutes: RouteObject[] = [
   {
     path: '/admin/users',
     element: (
       <ProtectedRoute roles={['ADMIN']}>
-        <PlaceholderPage title="Kullanıcı yönetimi" owner="Ferruh" />
+        <AdminUsersPage />
       </ProtectedRoute>
     ),
   },
