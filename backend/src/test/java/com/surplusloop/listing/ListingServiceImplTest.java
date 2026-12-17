@@ -181,6 +181,7 @@ class ListingServiceImplTest {
         ReflectionTestUtils.setField(listing, "id", 211L);
         when(listingRepository.findWithMediaById(211L)).thenReturn(Optional.of(listing));
         when(currentUserProvider.currentUserId()).thenReturn(2L);
+        when(userQueryService.getSummary(2L)).thenReturn(new UserSummary(2L, "Ahmet Yıldız", "s@t.test", 1L, "Yıldız İnşaat", "İzmir", Set.of(Role.SELLER), true));
         when(stockService.get(211L))
                 .thenReturn(new StockSnapshot(211L, new BigDecimal("10.000"), BigDecimal.ZERO, BigDecimal.ZERO));
 
@@ -205,6 +206,7 @@ class ListingServiceImplTest {
         ReflectionTestUtils.setField(listing, "id", 212L);
         when(listingRepository.findWithMediaById(212L)).thenReturn(Optional.of(listing));
         when(currentUserProvider.currentUserId()).thenReturn(2L);
+        when(userQueryService.getSummary(2L)).thenReturn(new UserSummary(2L, "Ahmet Yıldız", "s@t.test", 1L, "Yıldız İnşaat", "İzmir", Set.of(Role.SELLER), true));
         when(stockService.get(212L))
                 .thenReturn(new StockSnapshot(212L, new BigDecimal("10.000"), BigDecimal.ZERO, BigDecimal.ZERO));
 
