@@ -112,7 +112,7 @@ export async function uploadListingPhoto(listingId: number, file: File): Promise
   if (useMocks) return { id: Date.now(), url: URL.createObjectURL(file) };
   const form = new FormData();
   form.append('file', file);
-  const { data } = await apiClient.post<PhotoUploadResponse>(`/listings/${listingId}/photos`, form);
+  const { data } = await apiClient.post<PhotoUploadResponse>(`/listings/${listingId}/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
   return data;
 }
 
@@ -132,7 +132,7 @@ export async function uploadListingDocument(
   const { data } = await apiClient.post<DocumentUploadResponse>(
     `/listings/${listingId}/documents`,
     form,
-    { params: { docType } },
+    { params: { docType }, headers: { 'Content-Type': 'multipart/form-data' } },
   );
   return data;
 }
