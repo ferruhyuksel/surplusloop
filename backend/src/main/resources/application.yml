@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: surplusloop
+  datasource:
+    url: jdbc:postgresql://localhost:5432/surplusloop
+    username: surplus
+    password: surplus
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    locations: classpath:db/migration/ferruh,classpath:db/migration/seyyidziya,classpath:db/migration/polat,classpath:db/migration/emircan,classpath:db/migration/furkan,classpath:db/migration/yusuf,classpath:db/views
+    out-of-order: true
+  mail:
+    host: localhost
+    port: 1025
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+surplusloop:
+  cors.allowed-origins: http://localhost:5173
+  storage.path: ./uploads
+  reservation: { pending-ttl-hours: 24, accepted-ttl-hours: 72, expiry-check-ms: 60000 }
+  notification.email-enabled: false
+  jwt: { secret: "${JWT_SECRET:change-me-to-a-32-byte-minimum-secret-key!!}", expiration-hours: 8 }
