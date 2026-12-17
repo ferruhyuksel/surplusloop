@@ -47,3 +47,15 @@
 - **Sorun/sınırlama:** İnceleme AI tarafından yapıldığı için iş kurallarının PLAN.md ile tam uyumu insan gözüyle de teyit edilmeli. Engelleyici olmayan notlar PR'a yazıldı: yayındaki ilanda enlem/boylamın serbest değişmesi, fotoğraf/belge işlemlerinde durum kontrolü olmaması, fotoğraf olarak PDF kabul edilmesi, ilan güncellemelerinin audit'e yazılmaması.
 - **Ekran görüntüsü:** *(proje sonunda eklenecek)*
 - **Kod konumu:** PR #19 (`feature/seyyidziya/listing-module`), merge commit `6c90221`
+
+## AI-ferruh-05
+- **Tarih:** 2026-12-17
+- **Araç / Model:** Claude Code (CLI) — Claude Opus 5.5
+- **Amaç:** `AuthService.register`'da her `DataIntegrityViolationException`'ın `EMAIL_ALREADY_USED` olarak dönmesini düzeltmek (Emircan'ın PR #30'unda düzeltilen hatanın aynısı; PR #23 incelemesi sırasında fark edildi).
+- **Prompt:** "AuthService.register hâlâ her veritabanı ihlalini EMAIL_ALREADY_USED diye döndürüyor … Bunu düzeltelim"
+- **Yanıt özeti:** Yalnızca `users_email_key` → 409 `EMAIL_ALREADY_USED`, `companies_tax_number_key` → 409 `TAX_NUMBER_ALREADY_USED`; diğer ihlaller loglanıp yeniden fırlatılıyor (500 ApiError). Kısıt adı Hibernate'in `ConstraintViolationException.getConstraintName()` ile cause zincirinden okunuyor. 3 unit test + gerçek PostgreSQL'de kısıt adlarını doğrulayan 1 IT.
+- **Kullanım:** `auth/application/AuthService.java`, `AuthServiceTest`, `RegisterConstraintNamesIT`, `docs/test-report/ferruh.md`.
+- **Doğrulama:** Yerelde `./mvnw verify` yeşil (86 unit + 78 IT). `RegisterConstraintNamesIT`, PostgreSQL'in satır içi UNIQUE kısıtlarına verdiği varsayılan adların (`<tablo>_<kolon>_key`) koddaki sabitlerle aynı olduğunu doğruladı.
+- **Sorun/sınırlama:** Kısıt adları migration'da açıkça verilmediği için PostgreSQL'in varsayılan adlandırmasına bağlı. Migration değiştirilirse IT bunu yakalar. Eski kod vergi no yarışında da yanlış kodu (`EMAIL_ALREADY_USED`) dönüyordu; bu da düzeldi.
+- **Ekran görüntüsü:** *(proje sonunda eklenecek)*
+- **Kod konumu:** `fix/ferruh/register-constraint-mapping` dalı

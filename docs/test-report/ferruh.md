@@ -23,6 +23,10 @@
 | TC-AUTH-14 | FR-AUTH-01 | Integration | Kayıtlı e-postayla kayıt | 409 | ✅ | AuthControllerIT#duplicateEmailIs409 |
 | TC-AUTH-15 | FR-AUTH-02 | Integration | Yanlış şifre / askıdaki kullanıcı | 401 / 403 | ✅ | AuthControllerIT#wrongPasswordIs401AndSuspendedUserIs403 |
 | TC-AUTH-16 | FR-AUTH-03 | Integration | Şifre değiştir → yeni şifreyle giriş | 204, 200 | ✅ | AuthControllerIT#changePasswordThenLoginWithNewPassword |
+| TC-AUTH-17 | FR-AUTH-01 | Unit | Eşzamanlı kayıt: e-posta UNIQUE kısıtı (`users_email_key`) flush'ta patlar | 409 `EMAIL_ALREADY_USED` | ✅ | AuthServiceTest#concurrentDuplicateEmailMapsTo409EmailAlreadyUsed |
+| TC-AUTH-18 | FR-AUTH-01 | Unit | Eşzamanlı kayıt: vergi no UNIQUE kısıtı (`companies_tax_number_key`) | 409 `TAX_NUMBER_ALREADY_USED` | ✅ | AuthServiceTest#concurrentDuplicateTaxNumberMapsTo409TaxNumberAlreadyUsed |
+| TC-AUTH-19 | NFR-DATA-01 | Unit | Başka bir kısıt ihlali / cause'suz ihlal | Exception aynen yeniden fırlatılır (log + 500 ApiError), 409'a çevrilmez | ✅ | AuthServiceTest#otherIntegrityViolationsAreRethrownUnchanged |
+| TC-AUTH-20 | FR-AUTH-01 | Integration | Koddaki kısıt adları gerçek PostgreSQL'deki adlarla aynı mı | Tekrarlı vergi no ve e-posta, doğru kısıt adıyla tanınır | ✅ | RegisterConstraintNamesIT#uniqueConstraintNamesMatchPostgres |
 | TC-SEC-F1 | NFR-SEC-01 | Integration | Token yok / bozuk token | 401 ApiError | ✅ | SecurityIT#noTokenIs401, #invalidTokenIs401 |
 | TC-SEC-F2 | NFR-SEC-01 | Integration | BUYER admin ucunu çağırır | 403 FORBIDDEN | ✅ | SecurityIT#buyerCannotUseAdminEndpoint |
 | TC-SEC-F3 | FR-AUTH-02 | Integration | Askıya alınan kullanıcının eski token'ı | 401 | ✅ | SecurityIT#tokenOfSuspendedUserIsRejectedImmediately |
