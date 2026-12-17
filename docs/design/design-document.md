@@ -54,7 +54,11 @@ DB transaction'ı gerektiriyor. Modüler monolit, mikroservisin sınır disiplin
 **SOLID Örneği (SRP & DIP):** İlan içeriği ve yaşam döngüsü `listing` modülünde (Seyyidziya), kilitlenen miktar satırı (`listing_stocks`) ve rezervasyon eşzamanlılığı `stock`/`reservation` modüllerinde (Emircan) tutulur (SRP). `ListingServiceImpl` yalnızca `contracts/` arayüzlerini kullanır; gerçek `ListingQueryServiceImpl` devreye alındığında `ListingQueryServiceStub` kaldırılmıştır (DIP).
 
 ### 3.3 Stock & Reservation — Emircan
-TODO(Emircan)
+Stok (`stock/`) ve Rezervasyon (`reservation/`) modülleri; bir ilandaki toplam, rezerve ve satılan tonajların (`listing_stocks`) tutarlı biçimde yönetilmesini, alıcıların `minOrderTon <= q <= availableTon` aralığında rezervasyon oluşturmasını, satıcının kabul/ret kararlarını, tarafların iptalini, süresi dolan rezervasyonların otomatik düşürülmesini ve anlaşmaya dönüşümünü (`ReservationLifecycleService.markConverted`) yönetir.
+
+**Tasarım ve Eşzamanlılık:** Kilitlenen miktar satırı (`listing_stocks`) kasıtlı olarak ilan içeriğinden (`listings`) ayrılmıştır. Miktarı değiştiren tüm işlemler (`create`, `accept`, `reject`, `cancel`, `expireSingle`, `markConverted`, `changeTotal`, `revertSale`) önce `ListingStockRepository.findByListingIdForUpdate` (`SELECT ... FOR UPDATE`, 3 sn timeout) ile satırı kilitler; `@Version` ve veritabanı `CHECK (reserved_ton + sold_ton <= total_ton)` kısıtları ikincil/üçüncül savunma sağlar. Süre dolma zamanlayıcısı (`ReservationExpiryScheduler`) her rezervasyonu `ReservationExpiryService` üzerinden ayrı `REQUIRES_NEW` transaction'da işler, `SYSTEM` aktörüyle audit kaydı düşer ve `ReservationExpiredEvent` yayınlar.
+
+**SOLID Örneği (SRP & ISP & DIP):** Stok miktarı ve kilit sorumluluğu (`ListingStock`, `StockServiceImpl`) ilan içeriğinden (`listing/`) ayrılmış; iş kuralları (`ReservationRules`), durum geçişleri (`Reservation`) ve süre dolma (`ReservationExpiryService`) ayrı sınıflarda toplanmıştır (SRP). Dış modüller iç entity'leri görmez: `listing` ve `agreement` yalnızca `StockService` ve `ReservationLifecycleService` kontratlarına bağlıdır; `StockServiceStub` ve `ReservationLifecycleServiceStub` gerçek implementasyonlarla değiştirildiğinde çağıran hiçbir modülde değişiklik gerekmemiştir (ISP, DIP).
 
 ### 3.4 Search & Notification — Polat
 TODO(Polat)
@@ -96,7 +100,13 @@ yapar). Veri erişimi Spring Data repository'leriyle soyutlanır.
 TODO(Furkan): State, Strategy, Observer, Specification, Factory, Template Method bölümleri.
 
 ## 6. Eşzamanlılık
-TODO(Emircan) — `docs/design/concurrency.md` özeti.
+Aynı ilana paralel gelen rezervasyon taleplerinde aşırı satış (oversell) ve kayıp güncelleme (lost update) riskini önlemek için üç katmanlı savunma uygulanır (ayrıntı: [`concurrency.md`](concurrency.md), [`docs/uml/emircan-seq-reservation-concurrency.puml`](../uml/emircan-seq-reservation-concurrency.puml)):
+
+1. **Pessimistic Write Lock (`SELECT ... FOR UPDATE`):** `ListingStockRepository.findByListingIdForUpdate` yalnızca hedef ilanın `listing_stocks` satırını kilitler (3000 ms timeout). Farklı ilanlara gelen istekler engellenmez; aynı ilandaki paralel istekler veritabanı düzeyinde deterministik olarak sıraya girer. JVM `synchronized` çoklu instance'da çalışmadığı, yalnızca optimistic lock ise sıcak ilanlarda gereksiz çatışma ürettiği için bu model seçilmiştir.
+2. **Optimistic Lock (`@Version`):** `ListingStock` ve `Reservation` varlıklarında sürüm kontrolü (`409 CONCURRENT_MODIFICATION`).
+3. **Veritabanı Kısıtları:** `CHECK (reserved_ton >= 0 AND sold_ton >= 0)`, `CHECK (reserved_ton + sold_ton <= total_ton)` ve aktif tekillik için partial unique index `ux_active_reservation(listing_id, buyer_id) WHERE status IN ('PENDING','ACCEPTED')`.
+
+Kanıt testi (`ReservationConcurrencyIT`): gerçek PostgreSQL 16 üzerinde 10 tonluk ilana 10 paralel alıcı × 3 ton → tam 3 başarı, 7 × `409 INSUFFICIENT_QUANTITY`, `reserved = 9.000`, `available = 1.000`.
 
 ## 7. Güvenlik
 
@@ -119,11 +129,11 @@ Güvenlik testleri: `SecurityIT`, `AuthControllerIT`, `FileControllerIT`, `Audit
 
 | İlke | Örnek (Ferruh) | Diğer örnekler |
 |---|---|---|
-| **S** | `AuthService` (kimlik), `LoginAttemptService` (kilit), `PasswordPolicy` (şifre kuralı), `JwtService` (token) ayrı sınıflar | TODO(herkes) |
-| **O** | Yeni dosya türü = `FileType` enum'una yeni sabit; servis kodu değişmez. Yeni kimlik yöntemi = zincire yeni filtre | TODO |
-| **L** | `UserQueryServiceStub` ve `UserQueryServiceImpl` birbirinin yerine geçti; çağıranlar fark etmedi | TODO |
-| **I** | `UserQueryService` sadece okuma (2 metot); kullanıcı yazma işlemleri dışarı açılmadı | TODO |
-| **D** | `AuditAccessPolicy` listing/reservation/agreement'ın somut sınıflarını değil kontrat arayüzlerini kullanır | TODO |
+| **S** | `AuthService` (kimlik), `LoginAttemptService` (kilit), `PasswordPolicy` (şifre kuralı), `JwtService` (token) ayrı sınıflar | Emircan: `ListingStock` (miktar değişmezleri), `ReservationRules` (R1–R5), `ReservationExpiryService` (REQUIRES_NEW süre dolma); Seyyidziya: ilan içeriği vs stok ayrımı |
+| **O** | Yeni dosya türü = `FileType` enum'una yeni sabit; servis kodu değişmez. Yeni kimlik yöntemi = zincire yeni filtre | Seyyidziya: `ListingLifecycleState` (State); Emircan: domain event'ler (`Reservation*Event`, `ListingSoldOutEvent`) ile yeni dinleyici eklenirken servis kodu değişmez |
+| **L** | `UserQueryServiceStub` ve `UserQueryServiceImpl` birbirinin yerine geçti; çağıranlar fark etmedi | Emircan: `StockServiceStub` → `StockServiceImpl` ve `ReservationLifecycleServiceStub` → `ReservationLifecycleServiceImpl` değişimi çağıranları bozmadı |
+| **I** | `UserQueryService` sadece okuma (2 metot); kullanıcı yazma işlemleri dışarı açılmadı | Emircan: `StockService` (stok) ve `ReservationLifecycleService` (anlaşma/audit geçişi) ayrı kontratlar; dış modüller `ReservationService`'i görmez |
+| **D** | `AuditAccessPolicy` listing/reservation/agreement'ın somut sınıflarını değil kontrat arayüzlerini kullanır | Emircan: `ReservationServiceImpl` ilan ve kullanıcı modüllerinin yalnızca `ListingQueryService` ve `UserQueryService` kontratlarına bağlıdır |
 
 **Kapsülleme:** `User` durumunu sadece `suspend()`/`activate()` değiştirir; `getRoles()` değiştirilemez küme döner.
 Entity'ler API'den dönmez (DTO record'ları).
@@ -140,4 +150,5 @@ Entity'ler API'den dönmez (DTO record'ları).
 - JWT iptali yok (logout istemci tarafında); askıya alma her istekte DB kontrolüyle telafi ediliyor.
 - Dosyalar yerel diskte; üretimde nesne depolama (S3 vb.) ve virüs taraması gerekir.
 - E-posta doğrulama ve şifre sıfırlama kapsam dışı.
-- TODO(herkes): kendi modülünüzün sınırlamaları.
+- **Stok & Rezervasyon (Emircan):** Süre dolma zamanlayıcısı tek instance'lı `@Scheduled` ile çalışır (çoklu instance'da ShedLock/dağıtık kilit eklenmelidir); 60 sn aralıkla çalıştığı için görsel bitiş ile DB durum güncellemesi arasında kısa gecikme olabilir (ancak `accept` ve `markConverted` anlık `expiresAt` kontrolü yaptığı için süresi dolmuş rezervasyon üzerinde işlem yapılamaz).
+- TODO(diğerleri): kendi modülünüzün sınırlamaları.

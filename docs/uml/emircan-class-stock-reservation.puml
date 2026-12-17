@@ -1,0 +1,125 @@
+@startuml
+title SurplusLoop — Stock & Reservation Sınıf Diyagramı (Emircan)
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+
+package "contracts (Salt Bağımlılık Arayüzleri)" #F4F6F9 {
+  interface StockService {
+    +initialize(listingId, totalTon)
+    +changeTotal(listingId, newTotalTon)
+    +get(listingId): StockSnapshot
+    +getAll(listingIds): Map<Long, StockSnapshot>
+    +revertSale(listingId, quantityTon)
+  }
+  interface ReservationLifecycleService {
+    +getAcceptedForAgreement(reservationId): ReservationSummary
+    +markConverted(reservationId)
+    +isParty(reservationId, userId): boolean
+  }
+  interface ListingQueryService
+  interface UserQueryService
+  interface CurrentUserProvider
+  interface AuditService
+}
+
+package "stock" #EBF5FB {
+  class ListingStock <<Entity>> {
+    -listingId: Long
+    -totalTon: BigDecimal
+    -reservedTon: BigDecimal
+    -soldTon: BigDecimal
+    -version: Long
+    -updatedAt: Instant
+    +availableTon(): BigDecimal
+    +reserve(q)
+    +release(q)
+    +commitSale(q)
+    +revertSale(q)
+    +changeTotal(newTotal)
+    +isSoldOut(): boolean
+  }
+  interface ListingStockRepository {
+    +findByListingIdForUpdate(listingId): Optional<ListingStock>
+  }
+  class StockServiceImpl
+  class StockController
+}
+
+package "reservation" #FEF9E7 {
+  enum ReservationStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+    CANCELLED
+    EXPIRED
+    CONVERTED
+  }
+  class Reservation <<Entity>> {
+    -id: Long
+    -listingId: Long
+    -buyerId: Long
+    -sellerId: Long
+    -quantityTon: BigDecimal
+    -unitPriceSnapshot: BigDecimal
+    -buyerNote: String
+    -status: ReservationStatus
+    -expiresAt: Instant
+    -decidedAt: Instant
+    -decisionReason: String
+    -version: Long
+    +accept(now, ttl)
+    +reject(now, reason)
+    +cancel(now, byUserId, reason)
+    +expire(now)
+    +markConverted(now)
+    +isExpiredAt(now): boolean
+    +isParty(userId): boolean
+  }
+  class ReservationRules {
+    +validateForCreation(...)
+    +checkNotOwnListing(...)
+    +checkBuyerActive(...)
+    +checkListingPublished(...)
+    +checkNoDuplicateActive(...)
+    +checkQuantityBounds(...)
+  }
+  interface ReservationRepository {
+    +existsByListingIdAndBuyerIdAndStatusIn(...)
+    +findExpiredIds(statuses, now): List<Long>
+  }
+  class ReservationServiceImpl
+  class ReservationLifecycleServiceImpl
+  class ReservationExpiryScheduler
+  class ReservationExpiryService
+  class ReservationMapper
+  class ReservationController
+}
+
+StockServiceImpl ..|> StockService
+StockServiceImpl --> ListingStockRepository
+StockController --> StockService
+ListingStockRepository --> ListingStock
+
+ReservationLifecycleServiceImpl ..|> ReservationLifecycleService
+ReservationLifecycleServiceImpl --> ReservationRepository
+ReservationLifecycleServiceImpl --> ListingStockRepository
+ReservationLifecycleServiceImpl --> AuditService
+
+ReservationServiceImpl --> ReservationRepository
+ReservationServiceImpl --> ListingStockRepository
+ReservationServiceImpl --> ReservationRules
+ReservationServiceImpl --> ReservationMapper
+ReservationServiceImpl --> ListingQueryService
+ReservationServiceImpl --> UserQueryService
+ReservationServiceImpl --> CurrentUserProvider
+ReservationServiceImpl --> AuditService
+ReservationController --> ReservationServiceImpl
+
+ReservationExpiryScheduler --> ReservationRepository
+ReservationExpiryScheduler --> ReservationExpiryService
+ReservationExpiryService --> ReservationRepository
+ReservationExpiryService --> ListingStockRepository
+ReservationExpiryService --> AuditService
+
+Reservation --> ReservationStatus
+@enduml

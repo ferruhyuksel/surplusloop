@@ -1,0 +1,32 @@
+@startuml
+title SurplusLoop — Rezervasyon Durum Makinesi (Emircan)
+skinparam backgroundColor #FFFFFF
+
+[*] --> PENDING : create() [Alıcı]\nR1–R5 geçerli\nstok: reserved += q\nexpiresAt = now + 24s
+
+PENDING --> ACCEPTED : accept() [İlan Sahibi]\n[now < expiresAt]\nexpiresAt = now + 72s
+PENDING --> REJECTED : reject(reason) [İlan Sahibi]\nstok: reserved -= q
+PENDING --> CANCELLED : cancel(reason) [Alıcı]\nstok: reserved -= q
+PENDING --> EXPIRED : scheduler [SYSTEM]\n[now >= expiresAt]\nstok: reserved -= q
+
+ACCEPTED --> CONVERTED : markConverted() [Anlaşma/MANDATORY]\n[now < expiresAt]\nstok: reserved -= q, sold += q\n(sold == total ⇒ ListingSoldOutEvent)
+ACCEPTED --> CANCELLED : cancel(reason) [Alıcı veya İlan Sahibi]\nstok: reserved -= q
+ACCEPTED --> EXPIRED : scheduler [SYSTEM]\n[now >= expiresAt]\nstok: reserved -= q
+
+REJECTED --> [*]
+CANCELLED --> [*]
+EXPIRED --> [*]
+CONVERTED --> [*]
+
+note right of PENDING
+  Aktif durum (ux_active_reservation).
+  Aynı alıcı + aynı ilan için
+  ikinci PENDING/ACCEPTED açılamaz.
+end note
+
+note right of CONVERTED
+  Anlaşma sonradan iptal edilirse
+  Furkan'ın servisi StockService.revertSale(q)
+  çağırarak sold miktarını iade eder.
+end note
+@enduml
