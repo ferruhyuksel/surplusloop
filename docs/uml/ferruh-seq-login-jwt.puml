@@ -1,0 +1,50 @@
+@startuml ferruh-seq-login-jwt
+' Giriş ve JWT ile korumalı istek akışı. Sahibi: Ferruh
+autonumber
+actor Kullanıcı as U
+participant "LoginPage\n(React)" as FE
+participant "Security\nFilter Chain" as SEC
+participant AuthController as AC
+participant AuthService as AS
+participant LoginAttemptService as LA
+database PostgreSQL as DB
+participant JwtService as JWT
+
+== Giriş ==
+U -> FE : e-posta + şifre
+FE -> SEC : POST /api/auth/login
+SEC -> AC : (açık yol)
+AC -> AS : login(req)
+AS -> LA : isLocked(email)?
+alt 5 başarısız deneme (5 dk)
+  AS --> FE : 429 TOO_MANY_LOGIN_ATTEMPTS
+end
+AS -> DB : findByEmailIgnoreCase
+AS -> AS : BCrypt.matches (kullanıcı yoksa sahte hash ile)
+alt şifre yanlış / kullanıcı yok
+  AS -> LA : recordFailure
+  AS --> FE : 401 INVALID_CREDENTIALS (hangi alan söylenmez)
+else hesap askıda
+  AS --> FE : 403 ACCOUNT_SUSPENDED
+else başarılı
+  AS -> LA : recordSuccess
+  AS -> JWT : generate(userId, roles)
+  JWT --> AS : HS256 token (8 saat)
+  AS --> FE : 200 {token, user}
+  FE -> FE : localStorage'a yaz, AuthContext günceller
+end
+
+== Korumalı istek ==
+U -> FE : Profilim
+FE -> SEC : GET /api/users/me\nAuthorization: Bearer <token>
+SEC -> SEC : DevHeaderAuthenticationFilter\n(sadece dev/test; header yoksa geçer)
+SEC -> JWT : parse(token)
+alt imza/süre geçersiz veya kullanıcı askıda
+  SEC --> FE : 401 UNAUTHORIZED (ApiError)
+  FE -> FE : AUTH_EXPIRED → oturumu kapat
+else geçerli
+  SEC -> SEC : SecurityContext ← principal = userId
+  SEC -> AC : @PreAuthorize("isAuthenticated()")
+  AC --> FE : 200 UserResponse
+end
+@enduml
