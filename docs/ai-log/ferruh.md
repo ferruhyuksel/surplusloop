@@ -35,3 +35,15 @@
 - **Sorun/sınırlama:** İlk taslakta axios'un varsayılan `Content-Type: application/json` başlığı FormData'yı JSON'a çeviriyordu (dosya boş `{}` gidiyordu); denemeyle bulundu, istek bazında `multipart/form-data` verilerek düzeltildi.
 - **Ekran görüntüsü:** *(proje sonunda eklenecek)*
 - **Kod konumu:** `feature/ferruh/readme-v1` dalı
+
+## AI-ferruh-04
+- **Tarih:** 2026-12-17
+- **Araç / Model:** Claude Code (CLI) — Claude Opus 5.5
+- **Amaç:** Takım lideri incelemesi: kendi işlerimin `develop`'taki durumunu kontrol etmek ve Seyyidziya'nın ilan modülü PR'ını (#19) incelemek; uygunsa onaylayıp merge etmek.
+- **Prompt:** "surplusloop için ferruhun yaptıklarını incele ardından githubda ziyanın pr ını kontrol edicez uygunsa merge yapacağız"
+- **Yanıt özeti:** Ferruh işlerinin (#1, #14–#18, #20) merge edildiği doğrulandı. PR #19'da CI sonucu, modül sınırları (sadece `contracts/` kullanımı), stub silinmesi, yetki/sahiplik kontrolleri, State deseni, seed sequence ayarları ve testler incelendi; engelleyici sorun bulunmadı. PR onaylanıp merge commit ile `develop`'a alındı.
+- **Kullanım:** PR #19 onay yorumu ve merge işlemi; kod değişikliği yapılmadı.
+- **Doğrulama:** CI (backend + frontend) yeşildi; kod elle (AI ile birlikte) okundu. Testler yerelde ayrıca çalıştırılmadı.
+- **Sorun/sınırlama:** İnceleme AI tarafından yapıldığı için iş kurallarının PLAN.md ile tam uyumu insan gözüyle de teyit edilmeli. Engelleyici olmayan notlar PR'a yazıldı: yayındaki ilanda enlem/boylamın serbest değişmesi, fotoğraf/belge işlemlerinde durum kontrolü olmaması, fotoğraf olarak PDF kabul edilmesi, ilan güncellemelerinin audit'e yazılmaması.
+- **Ekran görüntüsü:** *(proje sonunda eklenecek)*
+- **Kod konumu:** PR #19 (`feature/seyyidziya/listing-module`), merge commit `6c90221`
