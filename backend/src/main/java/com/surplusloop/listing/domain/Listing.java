@@ -1,6 +1,6 @@
 package com.surplusloop.listing.domain;
 
-import com.surplusloop.common.domain.BaseEntity;
+import com.surplusloop.common.BaseEntity;
 import com.surplusloop.common.exception.ConflictException;
 import com.surplusloop.contracts.listing.ListingLifecycle;
 import com.surplusloop.contracts.stock.StockSnapshot;
