@@ -41,7 +41,7 @@
 - **Prompt:** Ferruh'un PR #23 sonrası düzeltme notu verilerek `ReservationServiceImpl.create`, testler ve `concurrency.md` güncellemesi.
 - **Yanıt özeti:** `isViolationOf` ile Hibernate `ConstraintViolationException.getConstraintName()` kontrol edildi; `ux_active_reservation` dışındaki kısıt ihlalleri loglanıp yeniden fırlatılıyor. `TC-RSV-24..27` testleri ve `@RepeatedTest(20)` eklendi, dokümanlar sadeleştirildi.
 - **Kullanım:** `ReservationServiceImpl.java`, `ReservationServiceImplTest.java`, `ReservationConcurrencyIT.java`, `concurrency.md`, `test-report/emircan.md`.
-- **Doğrulama:** `fix/emircan/duplicate-constraint-mapping` PR'ında CI (`./mvnw -B verify`) ile doğrulanacak.
+- **Doğrulama:** PR #30 CI (`./mvnw -B verify`, Run #50086845560) yeşil geçti (`TC-RSV-24..27` ve `TC-RSV-16` 20/20 tekrar dahil).
 - **Sorun / sınırlama:** İlk taslakta AI'ın yazdığı geniş `catch (DataIntegrityViolationException)` bloğu CHECK ihlallerini gizliyordu; kod incelemesi (PR #23) sayesinde yakalandı.
 - **Ekran görüntüsü:** *(eklenecek)*
 - **Kod konumu:** `fix/emircan/duplicate-constraint-mapping` dalı
