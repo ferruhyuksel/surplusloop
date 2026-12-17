@@ -1,0 +1,71 @@
+@startuml seyyidziya-seq-create-publish-listing
+title SurplusLoop — İlan Oluşturma, Fotoğraf Ekleme ve Yayınlama Sequence Diyagramı
+
+actor "Satıcı (SELLER)" as Seller
+participant "ListingFormPage\n(React)" as UI
+participant "ListingController" as Ctrl
+participant "ListingServiceImpl" as Svc
+participant "ListingStateFactory\n& DraftState" as State
+participant "StockService\n(Emircan contract)" as Stock
+participant "FileStorageService\n(Ferruh contract)" as Files
+participant "AuditService\n(Ferruh contract)" as Audit
+participant "ApplicationEventPublisher\n(Spring)" as Events
+database "PostgreSQL" as DB
+
+== 1. İlan Taslağı Oluşturma ==
+Seller -> UI : 4 adımlı formu doldur, "Taslak kaydet"
+UI -> Ctrl : POST /api/listings (CreateListingRequest)
+Ctrl -> Svc : create(req)
+activate Svc
+Svc -> DB : INSERT INTO listings (lifecycle=DRAFT)
+Svc -> Stock : initialize(listingId, totalQuantityTon)
+Stock -> DB : INSERT INTO listing_stocks
+Svc -> Audit : record(LISTING, id, null, "DRAFT", sellerId, ...)
+Audit -> DB : INSERT INTO status_history
+Svc --> Ctrl : ListingDetailResponse
+deactivate Svc
+Ctrl --> UI : 201 Created
+
+== 2. Fotoğraf Yükleme ==
+Seller -> UI : Fotoğraf seç
+UI -> Ctrl : POST /api/listings/{id}/photos (multipart)
+Ctrl -> Svc : addPhoto(id, file)
+activate Svc
+Svc -> Svc : sahiplik & max 8 fotoğraf kontrolü
+Svc -> Files : store(file, sellerId)
+Files --> Svc : StoredFileInfo(fileId)
+Svc -> DB : INSERT INTO listing_photos
+Svc --> Ctrl : PhotoDto
+deactivate Svc
+Ctrl --> UI : 201 Created
+
+== 3. İlanı Yayınlama ==
+Seller -> UI : "Yayınla"
+UI -> Ctrl : POST /api/listings/{id}/publish
+Ctrl -> Svc : publish(id)
+activate Svc
+Svc -> DB : SELECT listing (+ photos)
+Svc -> Stock : get(id)
+Stock --> Svc : StockSnapshot(total, reserved, sold)
+Svc -> State : of(DRAFT).publish(listing, stock, now)
+State -> State : ön şart kontrolü (ownershipDeclared,\nfoto >= 1, minOrderTon <= totalTon)
+alt Ön şart eksik
+  State --> Svc : ConflictException
+  Svc --> Ctrl : 409 ApiError
+  Ctrl --> UI : Eksik şart mesajı
+else Ön şartlar tamam
+  State -> State : lifecycle = PUBLISHED, publishedAt = now
+  Svc -> DB : UPDATE listings
+  Svc -> Audit : record(LISTING, id, "DRAFT", "PUBLISHED", sellerId, ...)
+  Svc -> Events : publishEvent(new ListingPublishedEvent(id, sellerId))
+  Svc --> Ctrl : ListingDetailResponse (displayStatus=AVAILABLE)
+  Ctrl --> UI : 200 OK
+  note right of Events
+    AFTER_COMMIT aşamasında
+    Polat'ın ListingMatchListener'ı
+    kayıtlı aramaları eşleştirir.
+  end note
+end
+deactivate Svc
+
+@enduml

@@ -47,7 +47,11 @@ DB transaction'ı gerektiriyor. Modüler monolit, mikroservisin sınır disiplin
 - **File:** magic bytes ile tür tespiti, 5 MB sınırı, UUID dosya adı, rollback'te diskten silme.
 
 ### 3.2 Listing — Seyyidziya
-TODO(Seyyidziya)
+İlan modülü; satıcının nervürlü inşaat demiri (rebar) için yapılandırılmış ilan açmasını, fotoğraf (en fazla 8) ve PDF belge eklemesini, yaşam döngüsü kurallarına göre yayınlama/geri çekme/yeniden yayınlama işlemlerini ve `displayStatus` hesaplamasını yönetir. Spesifikasyon alanları `RebarSpecification` (`@Embeddable`) içinde tutulur.
+
+**Tasarım Deseni (State):** `listings.lifecycle` (`DRAFT`, `PUBLISHED`, `WITHDRAWN`, `CLOSED`) geçişleri `listing/domain/state/` altındaki `ListingLifecycleState` sınıflarına devredilir; `ListingStateFactory`, `EnumMap` kullandığı için kodda `switch/if` zinciri yoktur. Ayrıntı: `docs/design/patterns/state.md`.
+
+**SOLID Örneği (SRP & DIP):** İlan içeriği ve yaşam döngüsü `listing` modülünde (Seyyidziya), kilitlenen miktar satırı (`listing_stocks`) ve rezervasyon eşzamanlılığı `stock`/`reservation` modüllerinde (Emircan) tutulur (SRP). `ListingServiceImpl` yalnızca `contracts/` arayüzlerini kullanır; gerçek `ListingQueryServiceImpl` devreye alındığında `ListingQueryServiceStub` kaldırılmıştır (DIP).
 
 ### 3.3 Stock & Reservation — Emircan
 TODO(Emircan)
