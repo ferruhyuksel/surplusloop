@@ -1,0 +1,66 @@
+@startuml ferruh-class-overall
+' Genel modül diyagramı — modüller birbirine sadece contracts/ üzerinden bağlanır.
+' Sahibi: Ferruh. Ayrıntılı sınıf diyagramları: docs/uml/<isim>-class-*.puml
+' (Sprint 3'te herkesin diyagramları gelince güncellenecek.)
+skinparam packageStyle rectangle
+hide empty members
+
+package "contracts (Ek B)" {
+  interface CurrentUserProvider
+  interface UserQueryService
+  interface AuditService
+  interface FileStorageService
+  interface ListingQueryService
+  interface StockService
+  interface ReservationLifecycleService
+  interface AgreementQueryService
+  interface CommissionCalculator
+  class DomainEvents <<events.*>>
+}
+
+package "auth, user, audit, file (Ferruh)" as F {
+}
+package "listing (Seyyidziya)" as L {
+}
+package "stock, reservation (Emircan)" as E {
+}
+package "search, notification (Polat)" as P {
+}
+package "agreement, commission (Furkan)" as K {
+}
+package "dashboard (Yusuf)" as Y {
+}
+
+F ..|> CurrentUserProvider
+F ..|> UserQueryService
+F ..|> AuditService
+F ..|> FileStorageService
+L ..|> ListingQueryService
+E ..|> StockService
+E ..|> ReservationLifecycleService
+K ..|> AgreementQueryService
+K ..|> CommissionCalculator
+
+L --> StockService : initialize / changeTotal
+L --> FileStorageService
+L --> AuditService
+E --> ListingQueryService
+E --> AuditService
+K --> ReservationLifecycleService : markConverted
+K --> StockService : revertSale
+K --> FileStorageService : teslimat kanıtı
+K --> AuditService
+P --> ListingQueryService
+P --> StockService
+F --> ListingQueryService : audit taraf kontrolü
+F --> ReservationLifecycleService
+F --> AgreementQueryService
+
+L ..> DomainEvents : yayınlar
+E ..> DomainEvents : yayınlar
+K ..> DomainEvents : yayınlar
+F ..> DomainEvents : UserSuspended
+P ..> DomainEvents : dinler (AFTER_COMMIT)
+
+note bottom of Y : Dashboard sadece okur:\nkendi VIEW'leri (db/views/R__yusuf_*.sql)
+@enduml

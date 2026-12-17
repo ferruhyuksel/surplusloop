@@ -1,0 +1,131 @@
+@startuml ferruh-class-auth
+' Auth / User / Audit / File modülleri — sınıf diyagramı. Sahibi: Ferruh
+skinparam classAttributeIconSize 0
+hide empty members
+
+package contracts {
+  interface CurrentUserProvider {
+    +currentUserId() : Long
+    +currentRoles() : Set<Role>
+    +hasRole(Role) : boolean
+    +isAuthenticated() : boolean
+  }
+  interface UserQueryService {
+    +getSummary(Long) : UserSummary
+    +isActive(Long) : boolean
+  }
+  interface AuditService {
+    +record(EntityType, Long, String, String, Long, String)
+  }
+  interface FileStorageService {
+    +store(MultipartFile, Long) : StoredFileInfo
+    +load(Long) : Resource
+    +getInfo(Long) : StoredFileInfo
+    +exists(Long) : boolean
+  }
+  enum Role {
+    BUYER
+    SELLER
+    ADMIN
+  }
+}
+
+package auth {
+  class AuthController
+  class AuthService {
+    +register(RegisterRequest) : AuthResponse
+    +login(LoginRequest) : AuthResponse
+  }
+  class LoginAttemptService {
+    -attempts : Map<String, Attempts>
+    +isLocked(email) : boolean
+    +recordFailure(email)
+    +recordSuccess(email)
+  }
+  class JwtService {
+    +generate(userId, roles) : String
+    +parse(token) : Optional<TokenClaims>
+  }
+  abstract class OncePerRequestFilter
+  class DevHeaderAuthenticationFilter <<dev,test>>
+  class JwtAuthenticationFilter
+  class SecurityContextCurrentUserProvider
+  class UserDetailsServiceImpl
+}
+
+package user {
+  class User {
+    -email
+    -passwordHash
+    -fullName
+    -status : UserStatus
+    -roles : Set<Role>
+    +suspend()
+    +activate()
+    +isActive() : boolean
+  }
+  class Company {
+    -name
+    -taxNumber
+    -city
+    -phone
+    -companyType : CompanyType
+  }
+  class UserController
+  class AdminUserController
+  class UserService
+  class AdminUserService
+  class UserQueryServiceImpl
+  class PasswordPolicy <<utility>>
+  interface UserRepository
+}
+
+package audit {
+  class StatusHistory <<Immutable>>
+  class AuditServiceImpl
+  class AuditQueryService
+  class AuditAccessPolicy
+  class AuditController
+}
+
+package file {
+  class LocalFileStorageService
+  enum FileType {
+    JPEG
+    PNG
+    PDF
+    +detect(head) : Optional<FileType>
+  }
+  class StoredFile
+  class FileController
+}
+
+OncePerRequestFilter <|-- DevHeaderAuthenticationFilter
+OncePerRequestFilter <|-- JwtAuthenticationFilter
+DevHeaderAuthenticationFilter ..> JwtAuthenticationFilter : chain.doFilter()
+JwtAuthenticationFilter --> JwtService
+JwtAuthenticationFilter --> UserQueryService : isActive
+CurrentUserProvider <|.. SecurityContextCurrentUserProvider
+AuthController --> AuthService
+AuthService --> JwtService
+AuthService --> LoginAttemptService
+AuthService --> PasswordPolicy
+AuthService --> UserRepository
+UserQueryService <|.. UserQueryServiceImpl
+UserQueryServiceImpl --> UserRepository
+UserController --> UserService
+AdminUserController --> AdminUserService
+User "*" --> "0..1" Company
+User --> Role
+AuditService <|.. AuditServiceImpl
+AuditServiceImpl --> StatusHistory
+AuditController --> AuditQueryService
+AuditQueryService --> AuditAccessPolicy
+FileStorageService <|.. LocalFileStorageService
+LocalFileStorageService --> FileType
+LocalFileStorageService --> StoredFile
+FileController --> LocalFileStorageService
+
+note right of AdminUserService : askıya almada\nUserSuspendedEvent yayınlar
+note bottom of AuditAccessPolicy : taraf kontrolü kontrat servisleriyle:\nListingQueryService, ReservationLifecycleService,\nAgreementQueryService
+@enduml

@@ -11,3 +11,15 @@
 - **Sorun/sınırlama:** (1) Spring Boot 3.3.5'in getirdiği Testcontainers 1.19.8, Docker 29'a eski API (1.32) ile bağlanmaya çalıştı → `client version 1.32 is too old`; Testcontainers 1.21.4'e yükseltildi. (2) Ek C.3'teki filtre sayısal olmayan `X-Dev-User-Id`'de `NumberFormatException` → 500 verirdi; regex kontrolü eklendi. (3) `@Component` filtre Spring Boot tarafından servlet filtresi olarak da kaydediliyordu; `FilterRegistrationBean` ile kapatıldı.
 - **Ekran görüntüsü:** screenshots/ferruh/2026-12-17-01.png *(eklenecek)*
 - **Kod konumu:** kit commit'i (`chore(infra): 1. gün kiti`)
+
+## AI-ferruh-02
+- **Tarih:** 2026-12-17
+- **Araç / Model:** Claude Code (CLI) — Claude Opus 5.5
+- **Amaç:** Bölüm 12.1 B–E: dev seed, User/Company, JWT + AuthService (kilit dahil), kullanıcı/admin uçları, AuditServiceImpl + audit uç noktası, LocalFileStorageService (magic bytes), frontend auth/profil/admin sayfaları, StatusTimeline, testler, mimari/tasarım dokümanları ve UML.
+- **Prompt:** "şimdi benim görevlerimi yap" (sonra: "md'ye göre devam edelim" — C# geçişinden vazgeçildi).
+- **Yanıt özeti:** Üç stub (User/Audit/File) gerçek implementasyonla değiştirildi; 22 unit + 26 integration testi yazıldı; dört UML ve dokümanlar eklendi.
+- **Kullanım:** Ferruh modüllerinin backend + frontend kodu, testler, `docs/design/*`, `docs/uml/ferruh-*`, `docs/requirements/modules/ferruh.md`, `docs/test-report/ferruh.md`.
+- **Doğrulama:** `./mvnw verify` yeşil (Ferruh paketlerinde satır kapsamı %89,5); `npm run lint` + `npm run build` temiz; dev profili + gerçek PostgreSQL'de curl ile giriş, askıya alma (eski token 401), kayıt, CORS kontrol edildi.
+- **Sorun/sınırlama:** (1) Ek C.4'teki test altyapısı ikinci IT sınıfında bağlantı hatası verdi → tekil container. (2) Admin aramada `null` parametre PostgreSQL'de 500 verdi; testle bulundu, düzeltildi. (3) Mockito `anyLong()` null id ile eşleşmedi → `any()`. (4) PlantUML diyagramları render edilerek doğrulanamadı — IDE eklentisiyle açıp kontrol edilmeli.
+- **Ekran görüntüsü:** screenshots/ferruh/2026-12-17-02.png *(eklenecek)*
+- **Kod konumu:** `feature/ferruh/auth-user`, `feature/ferruh/audit-file`, `feature/ferruh/frontend-auth`, `docs/ferruh/architecture` dalları
