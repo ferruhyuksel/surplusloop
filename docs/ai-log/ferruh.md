@@ -23,3 +23,15 @@
 - **Sorun/sınırlama:** (1) Ek C.4'teki test altyapısı ikinci IT sınıfında bağlantı hatası verdi → tekil container. (2) Admin aramada `null` parametre PostgreSQL'de 500 verdi; testle bulundu, düzeltildi. (3) Mockito `anyLong()` null id ile eşleşmedi → `any()`. (4) PlantUML diyagramları render edilerek doğrulanamadı — IDE eklentisiyle açıp kontrol edilmeli.
 - **Ekran görüntüsü:** screenshots/ferruh/2026-12-17-02.png *(eklenecek)*
 - **Kod konumu:** `feature/ferruh/auth-user`, `feature/ferruh/audit-file`, `feature/ferruh/frontend-auth`, `docs/ferruh/architecture` dalları
+
+## AI-ferruh-03
+- **Tarih:** 2026-12-17
+- **Araç / Model:** Claude Code (CLI) — Claude Opus 5.5
+- **Amaç:** Başkasını beklemeden yapılabilecek Sprint 3 işleri: README v1, temiz kurulum testi, ekip kurulum rehberi, stub kontrol betiği, ortak dosya yükleme yardımcısı.
+- **Prompt:** "birilerini beklemeden yapabileceğim işler varsa onları yapalım"
+- **Yanıt özeti:** `docs/setup/kurulum.md`, `scripts/check-stubs.sh`, `frontend/src/shared/api/files.ts` (+ `ClientValidationError`), README v1 (Bölüm 19.4 yapısı).
+- **Kullanım:** Yukarıdaki dosyalar.
+- **Doğrulama:** `npm run lint` + `npm run build` temiz; FormData'nın multipart gittiği yerel yankı sunucusuyla denendi; betik `develop`'ta 5 stub listeledi; boş Maven önbelleğiyle sıfırdan klonlayıp kurulum süresi ölçüldü.
+- **Sorun/sınırlama:** İlk taslakta axios'un varsayılan `Content-Type: application/json` başlığı FormData'yı JSON'a çeviriyordu (dosya boş `{}` gidiyordu); denemeyle bulundu, istek bazında `multipart/form-data` verilerek düzeltildi.
+- **Ekran görüntüsü:** *(proje sonunda eklenecek)*
+- **Kod konumu:** `feature/ferruh/readme-v1` dalı
