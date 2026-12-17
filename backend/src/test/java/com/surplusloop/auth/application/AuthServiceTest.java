@@ -15,10 +15,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Optional;
@@ -33,7 +35,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** TC-AUTH-04..09 */
+/** TC-AUTH-04..09, TC-AUTH-17..19 */
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
@@ -89,6 +91,45 @@ class AuthServiceTest {
                 .satisfies(e -> assertThat(statusOf(e)).isEqualTo(HttpStatus.CONFLICT))
                 .hasFieldOrPropertyWithValue("code", "EMAIL_ALREADY_USED");
         verify(users, never()).saveAndFlush(any());
+    }
+
+    /** Eşzamanlı kayıt: exists kontrolleri geçti ama flush sırasında DB kısıtı patladı. */
+    private static DataIntegrityViolationException violation(String constraint, String sqlState) {
+        return new DataIntegrityViolationException(constraint,
+                new org.hibernate.exception.ConstraintViolationException(
+                        constraint, new SQLException(constraint, sqlState), constraint));
+    }
+
+    @Test
+    void concurrentDuplicateEmailMapsTo409EmailAlreadyUsed() {
+        when(companies.save(any(Company.class))).thenAnswer(i -> i.getArgument(0));
+        when(users.saveAndFlush(any(User.class))).thenThrow(violation(AuthService.EMAIL_CONSTRAINT, "23505"));
+
+        assertThatThrownBy(() -> service.register(register("ali@x.com", "Gizli123", Set.of(Role.BUYER))))
+                .satisfies(e -> assertThat(statusOf(e)).isEqualTo(HttpStatus.CONFLICT))
+                .hasFieldOrPropertyWithValue("code", "EMAIL_ALREADY_USED");
+    }
+
+    @Test
+    void concurrentDuplicateTaxNumberMapsTo409TaxNumberAlreadyUsed() {
+        when(companies.save(any(Company.class))).thenThrow(violation(AuthService.TAX_NUMBER_CONSTRAINT, "23505"));
+
+        assertThatThrownBy(() -> service.register(register("ali@x.com", "Gizli123", Set.of(Role.BUYER))))
+                .satisfies(e -> assertThat(statusOf(e)).isEqualTo(HttpStatus.CONFLICT))
+                .hasFieldOrPropertyWithValue("code", "TAX_NUMBER_ALREADY_USED");
+    }
+
+    @Test
+    void otherIntegrityViolationsAreRethrownUnchanged() {
+        DataIntegrityViolationException check = violation("users_status_check", "23514");
+        DataIntegrityViolationException bare = new DataIntegrityViolationException("unexpected");
+        when(companies.save(any(Company.class))).thenAnswer(i -> i.getArgument(0));
+        when(users.saveAndFlush(any(User.class))).thenThrow(check).thenThrow(bare);
+
+        assertThatThrownBy(() -> service.register(register("ali@x.com", "Gizli123", Set.of(Role.BUYER))))
+                .isSameAs(check);
+        assertThatThrownBy(() -> service.register(register("ali@x.com", "Gizli123", Set.of(Role.BUYER))))
+                .isSameAs(bare);
     }
 
     @Test

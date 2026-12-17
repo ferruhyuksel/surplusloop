@@ -17,6 +17,7 @@ import com.surplusloop.user.domain.User;
 import com.surplusloop.user.infrastructure.CompanyRepository;
 import com.surplusloop.user.infrastructure.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,12 +28,16 @@ import java.util.Locale;
 import java.util.Set;
 
 /** Kayıt ve giriş (FR-AUTH-01, FR-AUTH-02). */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
     private static final Set<Role> SELF_ASSIGNABLE = EnumSet.of(Role.BUYER, Role.SELLER);
     /** Kullanıcı yoksa da BCrypt çalışsın diye (zamanlama farkıyla e-posta tahmini engellenir). */
+    /** PostgreSQL'in V1_01'deki satır içi UNIQUE kısıtlarına verdiği varsayılan adlar. */
+    static final String EMAIL_CONSTRAINT = "users_email_key";
+    static final String TAX_NUMBER_CONSTRAINT = "companies_tax_number_key";
     private static final String DUMMY_HASH = "$2a$10$coT4m48VwWmUz4VQJVMd/.dt8NoqVoAHSYy9WD2YetY8v1v4J1NEe";
 
     private final UserRepository users;
@@ -62,9 +67,27 @@ public class AuthService {
                     req.fullName().trim(), company, EnumSet.copyOf(req.roles())));
             return issue(user);
         } catch (DataIntegrityViolationException e) {
-            // aynı anda iki kayıt: unique index son savunma
-            throw new ConflictException("EMAIL_ALREADY_USED", "This e-mail or tax number is already registered");
+            // Aynı anda iki kayıt: yukarıdaki exists kontrollerini ikisi de geçerse UNIQUE kısıt son savunmadır.
+            // Yalnızca bu iki kısıt 409'a çevrilir; diğer ihlaller gizlenmez (log + 500).
+            if (isViolationOf(e, EMAIL_CONSTRAINT)) {
+                throw new ConflictException("EMAIL_ALREADY_USED", "This e-mail is already registered");
+            }
+            if (isViolationOf(e, TAX_NUMBER_CONSTRAINT)) {
+                throw new ConflictException("TAX_NUMBER_ALREADY_USED", "A company with this tax number is already registered");
+            }
+            log.error("Unexpected integrity violation during registration", e);
+            throw e;
         }
+    }
+
+    static boolean isViolationOf(Throwable ex, String constraintName) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof org.hibernate.exception.ConstraintViolationException cve
+                    && constraintName.equalsIgnoreCase(cve.getConstraintName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Transactional(readOnly = true)
