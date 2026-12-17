@@ -1,0 +1,8 @@
+# Geliştirme profili: X-Dev-User-Id header'ı açık + demo verisi (Ek D) yüklenir.
+spring:
+  flyway:
+    locations: classpath:db/migration/ferruh,classpath:db/migration/seyyidziya,classpath:db/migration/polat,classpath:db/migration/emircan,classpath:db/migration/furkan,classpath:db/migration/yusuf,classpath:db/views,classpath:db/dev-seed
+
+logging:
+  level:
+    com.surplusloop: DEBUG

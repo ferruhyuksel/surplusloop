@@ -1,0 +1,16 @@
+# Test profili: veritabanı Testcontainers'tan gelir (AbstractIntegrationTest → @ServiceConnection).
+# Bu URL, @ServiceConnection kullanmayan bir test için yedektir (Testcontainers JDBC sürücüsü).
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:16-alpine:///surplusloop
+  mail:
+    host: localhost
+    port: 1025
+
+surplusloop:
+  storage.path: ./target/test-uploads
+  reservation: { expiry-check-ms: 3600000 }
+
+logging:
+  level:
+    com.surplusloop: INFO
