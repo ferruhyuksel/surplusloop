@@ -51,7 +51,11 @@ export function toApiError(error: unknown): ApiError | null {
   return null;
 }
 
+/** İstek gönderilmeden istemcide yakalanan, mesajı kullanıcıya gösterilebilir hata (örn. dosya 5 MB'tan büyük). */
+export class ClientValidationError extends Error {}
+
 /** Kullanıcıya gösterilecek hata mesajı. */
 export function errorMessage(error: unknown, fallback = 'Beklenmeyen bir hata oluştu.'): string {
+  if (error instanceof ClientValidationError) return error.message;
   return toApiError(error)?.message ?? fallback;
 }
