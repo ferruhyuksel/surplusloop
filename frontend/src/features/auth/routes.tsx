@@ -1,15 +1,18 @@
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from '../../app/ProtectedRoute';
-import { PlaceholderPage } from '../../shared/components/PlaceholderPage';
-// features/auth/routes.tsx — sahibi Ferruh. PlaceholderPage'leri gerçek sayfalarla değiştir.
+import { LoginPage } from './pages/LoginPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { RegisterPage } from './pages/RegisterPage';
+
+// features/auth/routes.tsx — sahibi Ferruh
 export const authRoutes: RouteObject[] = [
-  { path: '/login', element: <PlaceholderPage title="Giriş" owner="Ferruh" /> },
-  { path: '/register', element: <PlaceholderPage title="Kayıt ol" owner="Ferruh" /> },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
   {
     path: '/profile',
     element: (
       <ProtectedRoute>
-        <PlaceholderPage title="Profil" owner="Ferruh" />
+        <ProfilePage />
       </ProtectedRoute>
     ),
   },

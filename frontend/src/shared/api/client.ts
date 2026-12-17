@@ -26,6 +26,20 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+/** JWT ile yapılan istek 401 dönerse yayınlanır; AuthProvider oturumu kapatır. */
+export const AUTH_EXPIRED_EVENT = 'surplusloop:auth-expired';
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (error instanceof AxiosError && error.response?.status === 401 && readToken()) {
+      const isLoginCall = error.config?.url?.startsWith('/auth/') ?? false;
+      if (!isLoginCall) window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+    }
+    return Promise.reject(error);
+  },
+);
+
 /** Hata nesnesinden sunucunun ApiError'ını çıkarır (yoksa null). */
 export function toApiError(error: unknown): ApiError | null {
   if (error instanceof AxiosError && error.response?.data && typeof error.response.data === 'object') {

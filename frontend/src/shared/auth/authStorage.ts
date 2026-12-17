@@ -33,6 +33,10 @@ export function saveDevUser(user: CurrentUser): void {
   localStorage.setItem(DEV_USER_KEY, JSON.stringify({ id: user.id, roles: user.roles } satisfies DevUser));
 }
 
+export function updateStoredUser(user: CurrentUser): void {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
 export function clearSession(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
