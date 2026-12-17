@@ -7,6 +7,7 @@ import com.surplusloop.reservation.api.dto.CancelReservationRequest;
 import com.surplusloop.reservation.api.dto.CreateReservationRequest;
 import com.surplusloop.reservation.application.ReservationService;
 import com.surplusloop.support.AbstractIntegrationTest;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,8 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * TC-RSV-16..18 — Gerçek PostgreSQL üzerinde karamsar kilit ({@code SELECT ... FOR UPDATE}) eşzamanlılık testleri.
- * Bölüm 10.2 & 12.4-D kanıt testleri.
+ * TC-RSV-16..18, TC-RSV-27 — Gerçek PostgreSQL üzerinde karamsar kilit ({@code SELECT ... FOR UPDATE}) testleri.
  * // AI-assisted: docs/ai-log/emircan.md#AI-emircan-02
  */
 @Sql("/sql/emircan/reservation-fixture.sql")
@@ -38,7 +38,7 @@ class ReservationConcurrencyIT extends AbstractIntegrationTest {
     @Autowired ReservationService reservationService;
     @Autowired StockService stockService;
 
-    @Test
+    @RepeatedTest(20)
     void tenBuyersRequestThreeTonsEachFromTenTonStock() throws Exception {
         int threadCount = 10;
         ExecutorService pool = Executors.newFixedThreadPool(threadCount);
@@ -206,6 +206,62 @@ class ReservationConcurrencyIT extends AbstractIntegrationTest {
         } else {
             assertThat(stock.reservedTon()).isEqualByComparingTo("0.000");
         }
+    }
+
+    @Test
+    void sameBuyerConcurrentRequestsAllowOnlyOneAndReturnDuplicateActive() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        AtomicInteger succeeded = new AtomicInteger();
+        AtomicInteger duplicateConflicts = new AtomicInteger();
+        List<Throwable> unexpectedErrors = new ArrayList<>();
+
+        try {
+            List<Future<Void>> futures = new ArrayList<>();
+            for (int i = 0; i < 2; i++) {
+                futures.add(pool.submit(() -> {
+                    ready.countDown();
+                    start.await(5, TimeUnit.SECONDS);
+                    runAs(410L, "BUYER", () -> {
+                        try {
+                            reservationService.create(401L, new CreateReservationRequest(new BigDecimal("3.000"), null));
+                            succeeded.incrementAndGet();
+                        } catch (ConflictException ex) {
+                            if ("DUPLICATE_ACTIVE_RESERVATION".equals(ex.getCode())) {
+                                duplicateConflicts.incrementAndGet();
+                            } else {
+                                synchronized (unexpectedErrors) {
+                                    unexpectedErrors.add(ex);
+                                }
+                            }
+                        } catch (Throwable t) {
+                            synchronized (unexpectedErrors) {
+                                unexpectedErrors.add(t);
+                            }
+                        }
+                        return null;
+                    });
+                    return null;
+                }));
+            }
+
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            for (Future<Void> f : futures) {
+                f.get(15, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(unexpectedErrors).isEmpty();
+        assertThat(succeeded.get()).isEqualTo(1);
+        assertThat(duplicateConflicts.get()).isEqualTo(1);
+
+        StockSnapshot stock = stockService.get(401L);
+        assertThat(stock.reservedTon()).isEqualByComparingTo("3.000");
+        assertThat(stock.availableTon()).isEqualByComparingTo("7.000");
     }
 
     private static <T> T runAs(Long userId, String role, Callable<T> action) throws Exception {

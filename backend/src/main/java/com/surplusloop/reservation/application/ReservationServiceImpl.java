@@ -50,6 +50,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     static final Set<ReservationStatus> ACTIVE_STATUSES =
             EnumSet.of(ReservationStatus.PENDING, ReservationStatus.ACCEPTED);
+    private static final String ACTIVE_RESERVATION_CONSTRAINT = "ux_active_reservation";
 
     private final ReservationRepository reservationRepository;
     private final ListingStockRepository stockRepository;
@@ -97,8 +98,13 @@ public class ReservationServiceImpl implements ReservationService {
         try {
             saved = reservationRepository.saveAndFlush(reservation);
         } catch (DataIntegrityViolationException ex) {
-            throw new ConflictException("DUPLICATE_ACTIVE_RESERVATION",
-                    "Bu ilan için zaten aktif bir rezervasyonunuz bulunuyor.");
+            if (isViolationOf(ex, ACTIVE_RESERVATION_CONSTRAINT)) {
+                throw new ConflictException("DUPLICATE_ACTIVE_RESERVATION",
+                        "Bu ilan için zaten aktif bir rezervasyonunuz bulunuyor.");
+            }
+            log.error("Unexpected integrity violation while creating reservation listingId={} buyerId={}",
+                    listingId, buyerId, ex);
+            throw ex;
         }
 
         audit.record(EntityType.RESERVATION, saved.getId(), null,
@@ -266,5 +272,15 @@ public class ReservationServiceImpl implements ReservationService {
         if (!userQuery.isActive(userId)) {
             throw new ForbiddenException("ACCOUNT_SUSPENDED", "Askıdaki hesap ile bu işlem yapılamaz.");
         }
+    }
+
+    private static boolean isViolationOf(Throwable ex, String constraintName) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof org.hibernate.exception.ConstraintViolationException cve
+                    && constraintName.equalsIgnoreCase(cve.getConstraintName())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

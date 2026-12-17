@@ -1,5 +1,6 @@
 package com.surplusloop.reservation;
 
+import com.surplusloop.common.exception.ConflictException;
 import com.surplusloop.contracts.audit.AuditService;
 import com.surplusloop.contracts.audit.EntityType;
 import com.surplusloop.contracts.events.ReservationCancelledEvent;
@@ -30,8 +31,10 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -40,6 +43,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
@@ -47,7 +51,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * TC-RSV-08..10 — {@link ReservationServiceImpl} Mockito birim testleri (kilit sırası, release, event).
+ * TC-RSV-08..10, TC-RSV-24..26 — {@link ReservationServiceImpl} Mockito birim testleri
+ * (kilit sırası, release, event ve kısıt eşleme).
  */
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceImplTest {
@@ -154,6 +159,59 @@ class ReservationServiceImplTest {
         assertThat(pending.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
         assertThat(stock.getReservedTon()).isEqualByComparingTo("0.000");
         verify(events).publishEvent(new ReservationCancelledEvent(null, 401L, 402L, 401L, "Proje ertelendi"));
+    }
+
+    @Test
+    void createMapsActiveReservationUniqueConstraintToConflict() {
+        stubValidCreatePath();
+        DataIntegrityViolationException dbEx = new DataIntegrityViolationException(
+                "dup",
+                new org.hibernate.exception.ConstraintViolationException(
+                        "dup", new SQLException("dup", "23505"), "ux_active_reservation"));
+        when(reservationRepository.saveAndFlush(any(Reservation.class))).thenThrow(dbEx);
+
+        assertThatThrownBy(() -> service.create(401L, new CreateReservationRequest(new BigDecimal("3.000"), null)))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code")
+                .isEqualTo("DUPLICATE_ACTIVE_RESERVATION");
+    }
+
+    @Test
+    void createRethrowsOtherConstraintViolationsUnchanged() {
+        stubValidCreatePath();
+        DataIntegrityViolationException checkEx = new DataIntegrityViolationException(
+                "oversell",
+                new org.hibernate.exception.ConstraintViolationException(
+                        "oversell", new SQLException("oversell", "23514"), "chk_stock_not_oversold"));
+        when(reservationRepository.saveAndFlush(any(Reservation.class))).thenThrow(checkEx);
+
+        assertThatThrownBy(() -> service.create(401L, new CreateReservationRequest(new BigDecimal("3.000"), null)))
+                .isSameAs(checkEx);
+    }
+
+    @Test
+    void createRethrowsBareDataIntegrityViolationWithoutCause() {
+        stubValidCreatePath();
+        DataIntegrityViolationException bareEx = new DataIntegrityViolationException("unexpected");
+        when(reservationRepository.saveAndFlush(any(Reservation.class))).thenThrow(bareEx);
+
+        assertThatThrownBy(() -> service.create(401L, new CreateReservationRequest(new BigDecimal("3.000"), null)))
+                .isSameAs(bareEx);
+    }
+
+    private void stubValidCreatePath() {
+        ListingSummary listing = new ListingSummary(
+                401L, 401L, 401L, "Emir Demir", "Ø16 B500C",
+                16, "B500C", "STANDARD_12M", "SURPLUS_CLEAN", true,
+                "İzmir", "Bornova", new BigDecimal("21500.00"), new BigDecimal("2.000"),
+                ListingLifecycle.PUBLISHED, null, fixedClock.instant());
+        ListingStock stock = ListingStock.create(401L, new BigDecimal("10.000"));
+
+        when(currentUser.currentUserId()).thenReturn(402L);
+        when(listingQuery.getSummary(401L)).thenReturn(listing);
+        when(stockRepository.findByListingIdForUpdate(401L)).thenReturn(Optional.of(stock));
+        when(userQuery.isActive(402L)).thenReturn(true);
+        when(reservationRepository.existsByListingIdAndBuyerIdAndStatusIn(eq(401L), eq(402L), any())).thenReturn(false);
     }
 
     private ReservationResponse dummyResponse(ReservationStatus status) {
