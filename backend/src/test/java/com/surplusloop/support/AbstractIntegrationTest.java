@@ -11,17 +11,24 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 // test/.../support/AbstractIntegrationTest.java  (Ek C.4 — sahibi Ferruh)
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Testcontainers
 public abstract class AbstractIntegrationTest {
-    @Container @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+    /**
+     * Tek (singleton) container: tüm test sınıfları aynı PostgreSQL'i ve aynı Spring context'ini paylaşır.
+     * Not: Ek C.4'teki @Testcontainers + @Container her sınıfın sonunda container'ı durdurur; önbelleğe alınmış
+     * Spring context'i ise eski porta bağlı kalır → ikinci test sınıfından itibaren bağlantı hatası. Bu yüzden
+     * container JVM boyunca açık tutulur (Testcontainers/Ryuk JVM kapanınca temizler).
+     */
+    @ServiceConnection
+    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+
+    static {
+        postgres.start();
+    }
 
     @Autowired protected MockMvc mvc;
     @Autowired protected ObjectMapper json;
