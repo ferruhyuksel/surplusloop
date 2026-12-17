@@ -59,3 +59,15 @@
 - **Sorun/sınırlama:** Kısıt adları migration'da açıkça verilmediği için PostgreSQL'in varsayılan adlandırmasına bağlı. Migration değiştirilirse IT bunu yakalar. Eski kod vergi no yarışında da yanlış kodu (`EMAIL_ALREADY_USED`) dönüyordu; bu da düzeldi.
 - **Ekran görüntüsü:** *(proje sonunda eklenecek)*
 - **Kod konumu:** `fix/ferruh/register-constraint-mapping` dalı
+
+## AI-ferruh-06
+- **Tarih:** 2026-12-17
+- **Araç / Model:** Claude Code (CLI) — Claude Opus 5.5
+- **Amaç:** Seyyidziya'nın seed'indeki demo fotoğraf yollarını düzeltmek (takım lideri olarak onun yerine; ayrıntı: dev profili smoke testinde `/api/files/9001–9011` → 404).
+- **Prompt:** "ziyanın fotoğraf düzeltme işini de biz yapalım onun için açtığımız md dosyasını incele"
+- **Yanıt özeti:** `stored_files.storage_path` değerleri `uploads/seed/...` → `seed/...` (`LocalFileStorageService` yolu `./uploads`'a göre çözüyor). `ON CONFLICT (id) DO NOTHING` → `DO UPDATE SET storage_path`; böylece eski seed'li veritabanları da düzeliyor. Test fixture'ındaki yol da aynı kalıba çekildi.
+- **Kullanım:** `db/dev-seed/R__seed_20_seyyidziya.sql`, `test/resources/sql/seyyidziya/listing-fixture.sql`, `docs/test-report/seyyidziya.md` (TC-LST-32).
+- **Doğrulama:** Geçici PostgreSQL'de önce eski seed ile açıldı (9001/9005/9011 → 404), sonra yeni seed ile: Flyway yalnızca `seed 20 seyyidziya`'yı yeniden çalıştırdı, 11/11 → `200 image/jpeg`; ilan/foto/dosya sayıları 11/11/11 (çoğalma yok). Boş veritabanında da 11/11 → 200. `./mvnw verify` yeşil (86 unit + 78 IT).
+- **Sorun/sınırlama:** CI seed'leri çalıştırmadığı için bu hata CI'da görünmüyordu; doğrulama manuel. Frontend'de tarayıcıyla bakılmadı (backend uçları doğrulandı).
+- **Ekran görüntüsü:** *(proje sonunda eklenecek)*
+- **Kod konumu:** `fix/seyyidziya/seed-photo-path` dalı

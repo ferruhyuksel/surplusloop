@@ -2,24 +2,26 @@
 -- SurplusLoop Dev Seed — Seyyidziya (İlan Modülü)
 -- Dosya: backend/src/main/resources/db/dev-seed/R__seed_20_seyyidziya.sql
 -- Bağımlılık: R__seed_10_ferruh.sql (users 1..6, companies 1..5)
--- Tüm INSERT'ler idempotent (ON CONFLICT DO NOTHING).
+-- Tüm INSERT'ler idempotent (ON CONFLICT DO NOTHING; stored_files yolu DO UPDATE ile güncellenir).
 -- =============================================================================
 
 -- 1) Demo fotoğraflar için stored_files kayıtları (ID 9001–9011; seed istisnası K5)
 INSERT INTO stored_files (id, original_name, content_type, size_bytes, storage_path, uploaded_by)
 VALUES
-  (9001, 'rebar-1.jpg', 'image/jpeg', 1115320, 'uploads/seed/rebar-1.jpg', 2),
-  (9002, 'rebar-2.jpg', 'image/jpeg', 891547, 'uploads/seed/rebar-2.jpg', 2),
-  (9003, 'rebar-3.jpg', 'image/jpeg', 1129307, 'uploads/seed/rebar-3.jpg', 3),
-  (9004, 'rebar-4.jpg', 'image/jpeg', 1247748, 'uploads/seed/rebar-4.jpg', 3),
-  (9005, 'rebar-1.jpg', 'image/jpeg', 1115320, 'uploads/seed/rebar-1.jpg', 6),
-  (9006, 'rebar-2.jpg', 'image/jpeg', 891547, 'uploads/seed/rebar-2.jpg', 6),
-  (9007, 'rebar-3.jpg', 'image/jpeg', 1129307, 'uploads/seed/rebar-3.jpg', 2),
-  (9008, 'rebar-4.jpg', 'image/jpeg', 1247748, 'uploads/seed/rebar-4.jpg', 3),
-  (9009, 'rebar-1.jpg', 'image/jpeg', 1115320, 'uploads/seed/rebar-1.jpg', 2),
-  (9010, 'rebar-2.jpg', 'image/jpeg', 891547, 'uploads/seed/rebar-2.jpg', 6),
-  (9011, 'rebar-3.jpg', 'image/jpeg', 1129307, 'uploads/seed/rebar-3.jpg', 3)
-ON CONFLICT (id) DO NOTHING;
+  (9001, 'rebar-1.jpg', 'image/jpeg', 1115320, 'seed/rebar-1.jpg', 2),
+  (9002, 'rebar-2.jpg', 'image/jpeg', 891547, 'seed/rebar-2.jpg', 2),
+  (9003, 'rebar-3.jpg', 'image/jpeg', 1129307, 'seed/rebar-3.jpg', 3),
+  (9004, 'rebar-4.jpg', 'image/jpeg', 1247748, 'seed/rebar-4.jpg', 3),
+  (9005, 'rebar-1.jpg', 'image/jpeg', 1115320, 'seed/rebar-1.jpg', 6),
+  (9006, 'rebar-2.jpg', 'image/jpeg', 891547, 'seed/rebar-2.jpg', 6),
+  (9007, 'rebar-3.jpg', 'image/jpeg', 1129307, 'seed/rebar-3.jpg', 2),
+  (9008, 'rebar-4.jpg', 'image/jpeg', 1247748, 'seed/rebar-4.jpg', 3),
+  (9009, 'rebar-1.jpg', 'image/jpeg', 1115320, 'seed/rebar-1.jpg', 2),
+  (9010, 'rebar-2.jpg', 'image/jpeg', 891547, 'seed/rebar-2.jpg', 6),
+  (9011, 'rebar-3.jpg', 'image/jpeg', 1129307, 'seed/rebar-3.jpg', 3)
+-- storage_path, surplusloop.storage.path (./uploads) klasörüne göre görelidir.
+-- DO UPDATE: daha önce eski yolla ('uploads/seed/...') seed edilmiş veritabanları da düzelsin.
+ON CONFLICT (id) DO UPDATE SET storage_path = EXCLUDED.storage_path;
 
 -- 2) Demo ilanlar (ID 1001–1011 — Ek D.2 ile birebir)
 INSERT INTO listings (
