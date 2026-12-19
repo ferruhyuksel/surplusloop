@@ -1,0 +1,21 @@
+# Test Raporu — Satış Anlaşması ve Komisyon (Furkan)
+
+| TC ID | FR | Tür | Senaryo | Beklenen | Gerçek | Durum | Sınıf#metot |
+|---|---|---|---|---|---|---|---|
+| TC-COM-01 | FR-COM-01 | Unit | PERCENTAGE hesaplama ve HALF_UP yuvarlama | 100.000 → 3.000,00; 333,50 → 10,01 | Aynı | ✅ | CommissionStrategiesTest#percentageCalculatesAndRoundsHalfUp |
+| TC-COM-02 | FR-COM-01 | Unit | Sıfır/negatif tutar ve >0.20 oran reddi | ValidationException (400) | Aynı | ✅ | CommissionStrategiesTest#percentageRejectsNonPositiveAmountAndInvalidRate |
+| TC-COM-03 | FR-COM-01 | Unit | TIERED sınır değerleri (100.000 / 100.000,01 / 500.000 / 500.000,01) | Doğru dilim oranıyla hesaplanır | Aynı | ✅ | CommissionStrategiesTest#tieredCalculatesBoundaryValuesAccurately |
+| TC-COM-04 | FR-COM-02 | Unit | Artmayan dilim veya son upTo != null | ValidationException (400) | Aynı | ✅ | CommissionStrategiesTest#tieredRejectsInvalidTierConfigurations |
+| TC-COM-05 | FR-COM-01 | Unit | FIXED_PLUS_PERCENTAGE hesaplama ve negatif fixed reddi | 100.000 → 1.750,00; negatif → 400 | Aynı | ✅ | CommissionStrategiesTest#fixedPlusPercentageCalculatesAndRejectsNegativeFixed |
+| TC-COM-06 | FR-COM-01 | Unit | CommissionStrategyResolver tüm tipleri çözümler, null'da hata | Doğru strateji sınıfı / 400 | Aynı | ✅ | CommissionStrategyResolverTest#resolvesAllRegisteredStrategyTypes |
+| TC-COM-07 | FR-COM-01 | Integration | GET /api/commission/preview herkese açık, 0 tutar 400 | 200 (3000.00) ve 400 | Aynı | ✅ | CommissionAdminIT#previewIsPublicAndValidatesAmount |
+| TC-COM-08 | FR-COM-02 | Integration | Admin komisyon uçlarına girişsiz (401) ve BUYER (403) engeli | 401 ve 403 | Aynı | ✅ | CommissionAdminIT#adminEndpointsRejectUnauthorizedAndNonAdminUsers |
+| TC-COM-09 | FR-COM-02 | Integration | TIERED config sonrası yeni önizleme değişir, eski kayıt aynı kalır (snapshot) | Yeni 3200.00, eski 2400.00 (PERCENTAGE) | Aynı | ✅ | CommissionAdminIT#changingActiveConfigAppliesToNewPreviewsWithoutModifyingPastRecords |
+| TC-COM-10 | FR-COM-02 | Integration | Komisyon kayıtlarını status ile filtreleme | FINAL: 1 kayıt, VOIDED: 0 kayıt | Aynı | ✅ | CommissionAdminIT#adminCanFilterCommissionRecordsByStatus |
+| TC-AGR-01 | FR-AGR-01..04 | Unit | AgreementTransitionPolicy rol/durum matrisi ve DELIVERED iptal engeli | Geçerli geçiş OK, yanlış rol 403, DELIVERED iptal 409 | Aynı | ✅ | AgreementTransitionPolicyTest#enforcesRoleAndStateAcrossLifecycle |
+| TC-AGR-02 | FR-AGR-01 | Unit | Anlaşma tarafı olmayan kullanıcı reddi | allowedActions boş, validate 403 | Aynı | ✅ | AgreementTransitionPolicyTest#rejectsOutsiderForAllActions |
+| TC-AGR-03 | FR-AGR-01 | Unit | İlan sahibi olmayan satıcı anlaşma öneremez | ForbiddenException (403) | Aynı | ✅ | AgreementServiceImplTest#proposeRejectsNonOwnerSeller |
+| TC-AGR-04 | FR-AGR-01 | Unit | Aynı rezervasyona ikinci aktif anlaşma önerilemez | ConflictException (409) | Aynı | ✅ | AgreementServiceImplTest#proposeRejectsDuplicateActiveAgreement |
+| TC-AGR-05 | FR-AGR-01..03 | Integration | Uçtan uca propose → confirm → schedule → deliver → complete + stok & FINAL komisyon | Tüm adımlar 200/201, stok sold=4, komisyon FINAL | Aynı | ✅ | AgreementFlowIT#fullAgreementLifecycleFromProposeToComplete |
+| TC-AGR-06 | FR-AGR-04 | Integration | AGREED anlaşmanın iptali stoğu iade eder ve komisyonu VOIDED yapar | sold=0, available=10, komisyon VOIDED | Aynı | ✅ | AgreementFlowIT#cancellingAgreedAgreementRevertsStockAndVoidsCommission |
+| TC-AGR-07 | FR-AGR-01 | Integration | confirm sırasında markConverted hata verirse tam rollback | 409, anlaşma PROPOSED, komisyon kaydı yok, sold=0 | Aynı | ✅ | AgreementRollbackIT#confirmRollsBackCompletelyWhenMarkConvertedFails |

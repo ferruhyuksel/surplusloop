@@ -1,0 +1,80 @@
+@startuml
+title Agreement ve Commission Modulleri Sinif Diyagrami
+
+package "commission.domain" {
+  interface CommissionStrategy {
+    +type(): CommissionStrategyType
+    +validateParameters(JsonNode): void
+    +calculate(BigDecimal, JsonNode): BigDecimal
+  }
+
+  class PercentageCommissionStrategy
+  class TieredCommissionStrategy
+  class FixedPlusPercentageCommissionStrategy
+
+  class CommissionStrategyResolver {
+    -strategies: Map<CommissionStrategyType, CommissionStrategy>
+    +resolve(CommissionStrategyType): CommissionStrategy
+  }
+
+  class CommissionConfig {
+    -id: Long
+    -strategyType: CommissionStrategyType
+    -parametersJson: String
+    -payer: CommissionPayer
+    -active: boolean
+    +deactivate(): void
+  }
+
+  class CommissionRecord {
+    -id: Long
+    -agreementId: Long
+    -baseAmountTry: BigDecimal
+    -commissionAmountTry: BigDecimal
+    -status: CommissionRecordStatus
+    +markFinal(): void
+    +markVoided(): void
+  }
+
+  CommissionStrategy <|.. PercentageCommissionStrategy
+  CommissionStrategy <|.. TieredCommissionStrategy
+  CommissionStrategy <|.. FixedPlusPercentageCommissionStrategy
+  CommissionStrategyResolver o-- CommissionStrategy
+}
+
+package "agreement.domain" {
+  class SaleAgreement {
+    -reservationId: Long
+    -listingId: Long
+    -sellerId: Long
+    -buyerId: Long
+    -quantityTon: BigDecimal
+    -totalAmountTry: BigDecimal
+    -status: AgreementStatus
+    -commissionStrategy: String
+    -commissionAmountTry: BigDecimal
+    +markAgreed(...)
+    +markDeliveryScheduled()
+    +markDelivered()
+    +markCompleted(Instant)
+    +markCancelled(String)
+  }
+
+  class Delivery {
+    -agreementId: Long
+    -scheduledDate: LocalDate
+    -carrierName: String
+    -vehiclePlate: String
+    -proofFileId: Long
+    -deliveredAt: Instant
+  }
+
+  class AgreementTransitionPolicy {
+    +validate(SaleAgreement, AgreementAction, Long): AgreementStatus
+    +allowedActions(SaleAgreement, Long): List<AgreementAction>
+  }
+
+  SaleAgreement "1" -- "0..1" Delivery
+  SaleAgreement "1" -- "0..1" CommissionRecord
+}
+@enduml

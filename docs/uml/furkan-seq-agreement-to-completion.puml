@@ -1,0 +1,50 @@
+@startuml
+title Satis Anlasmasi -> Teslimat -> Tamamlama Akisi
+
+actor Satici
+actor Alici
+participant AgreementController
+participant AgreementServiceImpl
+participant ReservationLifecycleService
+participant CommissionCalculator
+participant FileStorageService
+participant AuditService
+participant EventPublisher
+
+Satici -> AgreementController : POST /api/reservations/{id}/agreement
+AgreementController -> AgreementServiceImpl : propose(reservationId, req)
+AgreementServiceImpl -> ReservationLifecycleService : getAcceptedForAgreement(id)
+AgreementServiceImpl -> CommissionCalculator : calculate(totalAmount)
+AgreementServiceImpl -> AuditService : record(AGREEMENT, null -> PROPOSED)
+AgreementServiceImpl -> EventPublisher : AgreementProposedEvent
+AgreementController --> Satici : 201 Created (PROPOSED)
+
+Alici -> AgreementController : POST /api/agreements/{id}/confirm
+AgreementController -> AgreementServiceImpl : confirm(id) [@Transactional]
+AgreementServiceImpl -> ReservationLifecycleService : markConverted(reservationId)
+AgreementServiceImpl -> CommissionCalculator : calculate(totalAmount)
+note right of AgreementServiceImpl : Komisyon snapshot + CommissionRecord(ESTIMATED)
+AgreementServiceImpl -> AuditService : record(AGREEMENT, PROPOSED -> AGREED)
+AgreementServiceImpl -> EventPublisher : AgreementConfirmedEvent
+AgreementController --> Alici : 200 OK (AGREED)
+
+Satici -> AgreementController : POST /api/agreements/{id}/schedule-delivery
+AgreementController -> AgreementServiceImpl : scheduleDelivery(id, req)
+AgreementServiceImpl -> AuditService : record(AGREEMENT, AGREED -> DELIVERY_SCHEDULED)
+AgreementServiceImpl -> EventPublisher : DeliveryScheduledEvent
+AgreementController --> Satici : 200 OK (DELIVERY_SCHEDULED)
+
+Satici -> AgreementController : POST /api/agreements/{id}/deliver
+AgreementController -> AgreementServiceImpl : recordDelivery(id, req)
+AgreementServiceImpl -> FileStorageService : exists(proofFileId)
+AgreementServiceImpl -> AuditService : record(AGREEMENT, DELIVERY_SCHEDULED -> DELIVERED)
+AgreementServiceImpl -> EventPublisher : DeliveryRecordedEvent
+AgreementController --> Satici : 200 OK (DELIVERED)
+
+Alici -> AgreementController : POST /api/agreements/{id}/complete
+AgreementController -> AgreementServiceImpl : complete(id)
+note right of AgreementServiceImpl : CommissionRecord -> FINAL
+AgreementServiceImpl -> AuditService : record(AGREEMENT, DELIVERED -> COMPLETED)
+AgreementServiceImpl -> EventPublisher : TransactionCompletedEvent
+AgreementController --> Alici : 200 OK (COMPLETED)
+@enduml
