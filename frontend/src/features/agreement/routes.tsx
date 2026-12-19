@@ -1,13 +1,15 @@
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from '../../app/ProtectedRoute';
-import { PlaceholderPage } from '../../shared/components/PlaceholderPage';
-// features/agreement/routes.tsx — sahibi Furkan. PlaceholderPage'leri gerçek sayfalarla değiştir.
+import { AgreementDetailPage } from './pages/AgreementDetailPage';
+import { AgreementProposePage } from './pages/AgreementProposePage';
+import { MyTransactionsPage } from './pages/MyTransactionsPage';
+
 export const agreementRoutes: RouteObject[] = [
   {
     path: '/agreements/new',
     element: (
       <ProtectedRoute roles={['SELLER']}>
-        <PlaceholderPage title="Anlaşma önerisi" owner="Furkan" />
+        <AgreementProposePage />
       </ProtectedRoute>
     ),
   },
@@ -15,7 +17,7 @@ export const agreementRoutes: RouteObject[] = [
     path: '/agreements/:id',
     element: (
       <ProtectedRoute>
-        <PlaceholderPage title="Anlaşma detayı" owner="Furkan" />
+        <AgreementDetailPage />
       </ProtectedRoute>
     ),
   },
@@ -23,7 +25,7 @@ export const agreementRoutes: RouteObject[] = [
     path: '/my/transactions',
     element: (
       <ProtectedRoute>
-        <PlaceholderPage title="İşlemlerim" owner="Furkan" />
+        <MyTransactionsPage />
       </ProtectedRoute>
     ),
   },
