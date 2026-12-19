@@ -1,0 +1,96 @@
+@startuml polat-class-search-notification
+title SurplusLoop — Arama, Kayıtlı Arama ve Bildirim Sınıf Diyagramı (Polat)
+skinparam classAttributeIconSize 0
+
+package "search" {
+  class ListingSearchController
+  class SavedSearchController
+  interface ListingSearchService
+  class ListingSearchServiceImpl
+  interface SavedSearchService
+  class SavedSearchServiceImpl
+  class ListingSearchSpecifications <<Specification>> {
+    +isSearchable()
+    +textContains(q)
+    +diameterIn(list)
+    +gradeIs(g)
+    +conditionIn(list)
+    +cityIs(c)
+    +minAvailable(t)
+    +maxPrice(p)
+    +hasCertificate()
+    +from(criteria)
+  }
+  class ListingSearchCriteria <<record>> {
+    +matches(ListingSummary, StockSnapshot)
+    +hasAnyFilter()
+  }
+  class SearchCriteriaMatcher
+  class ListingMatchListener <<Observer>>
+  class ListingSearchRow <<@Immutable view>>
+  class SavedSearch {
+    +toCriteria()
+  }
+  interface ListingSearchRepository
+  interface SavedSearchRepository
+}
+
+package "notification" {
+  class NotificationController
+  interface NotificationService
+  class NotificationServiceImpl
+  interface NotificationChannel <<Factory product>> {
+    +send(NotificationMessage)
+  }
+  class InAppNotificationChannel
+  class EmailNotificationChannel
+  class NotificationChannelFactory <<Factory>> {
+    +channelsFor(type)
+  }
+  class NotificationEventListener <<Observer>>
+  class NotificationMessageTemplates
+  class Notification
+  interface NotificationRepository
+}
+
+package "contracts" {
+  interface NotificationPublisher
+  interface ListingQueryService
+  interface StockService
+  interface UserQueryService
+  enum NotificationType
+}
+
+ListingSearchController --> ListingSearchService
+ListingSearchServiceImpl ..|> ListingSearchService
+ListingSearchServiceImpl --> ListingSearchSpecifications
+ListingSearchServiceImpl --> ListingSearchRepository
+ListingSearchRepository ..> ListingSearchRow
+ListingSearchSpecifications ..> ListingSearchCriteria
+SavedSearchController --> SavedSearchService
+SavedSearchServiceImpl ..|> SavedSearchService
+SavedSearchServiceImpl --> SavedSearchRepository
+SavedSearch ..> ListingSearchCriteria
+SearchCriteriaMatcher ..> ListingSearchCriteria
+ListingMatchListener --> SearchCriteriaMatcher
+ListingMatchListener --> SavedSearchRepository
+ListingMatchListener --> ListingQueryService
+ListingMatchListener --> StockService
+ListingMatchListener --> UserQueryService
+ListingMatchListener --> NotificationPublisher
+
+NotificationController --> NotificationService
+NotificationService --|> NotificationPublisher
+NotificationServiceImpl ..|> NotificationService
+NotificationServiceImpl --> NotificationChannelFactory
+NotificationServiceImpl --> NotificationRepository
+NotificationChannelFactory --> InAppNotificationChannel
+NotificationChannelFactory --> EmailNotificationChannel
+InAppNotificationChannel ..|> NotificationChannel
+EmailNotificationChannel ..|> NotificationChannel
+InAppNotificationChannel --> NotificationRepository
+NotificationEventListener --> NotificationService
+NotificationEventListener --> NotificationMessageTemplates
+NotificationRepository ..> Notification
+Notification --> NotificationType
+@enduml
