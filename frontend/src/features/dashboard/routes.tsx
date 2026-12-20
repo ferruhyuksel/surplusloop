@@ -1,13 +1,14 @@
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from '../../app/ProtectedRoute';
-import { PlaceholderPage } from '../../shared/components/PlaceholderPage';
-// features/dashboard/routes.tsx — sahibi Yusuf. PlaceholderPage'leri gerçek sayfalarla değiştir.
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { DashboardPage } from './pages/DashboardPage';
+// features/dashboard/routes.tsx — sahibi Yusuf.
 export const dashboardRoutes: RouteObject[] = [
   {
     path: '/dashboard',
     element: (
       <ProtectedRoute>
-        <PlaceholderPage title="Panom" owner="Yusuf" />
+        <DashboardPage />
       </ProtectedRoute>
     ),
   },
@@ -15,7 +16,7 @@ export const dashboardRoutes: RouteObject[] = [
     path: '/admin/dashboard',
     element: (
       <ProtectedRoute roles={['ADMIN']}>
-        <PlaceholderPage title="Platform panosu" owner="Yusuf" />
+        <AdminDashboardPage />
       </ProtectedRoute>
     ),
   },
