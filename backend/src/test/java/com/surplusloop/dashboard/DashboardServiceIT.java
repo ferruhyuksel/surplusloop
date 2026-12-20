@@ -17,7 +17,7 @@ import org.springframework.test.context.jdbc.Sql;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** TC-DSH-01..06 — KPI'lar fixture ile doğru hesaplanıyor (FR-DSH-01, FR-DSH-02). */
+/** TC-DSH-01..07 — KPI'lar fixture ile doğru hesaplanıyor (FR-DSH-01, FR-DSH-02). */
 @Sql("/sql/yusuf/dashboard-fixture.sql")
 class DashboardServiceIT extends AbstractIntegrationTest {
 

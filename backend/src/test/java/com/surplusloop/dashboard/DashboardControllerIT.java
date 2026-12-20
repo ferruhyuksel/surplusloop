@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.jdbc.Sql;
 
-/** TC-DSH-07..12 — yetkilendirme, kapsam ve CSV (FR-DSH-01/02, NFR-SEC-01). */
+/** TC-DSH-08..15 — yetkilendirme, kapsam ve CSV (FR-DSH-01/02, NFR-SEC-01). */
 @Sql("/sql/yusuf/dashboard-fixture.sql")
 class DashboardControllerIT extends AbstractIntegrationTest {
 

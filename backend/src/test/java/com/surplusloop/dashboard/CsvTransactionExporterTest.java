@@ -11,7 +11,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** TC-DSH-13..16 — CSV üretimi (birim). */
+/** TC-DSH-16..20 — CSV üretimi (birim). */
 class CsvTransactionExporterTest {
 
     private static TransactionRow row(String seller, String title, String total, String commission) {

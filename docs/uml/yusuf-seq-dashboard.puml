@@ -1,0 +1,34 @@
+@startuml
+title Admin panosu ve CSV raporu — sıra diyagramı
+actor Admin
+participant "AdminDashboardPage\n(React)" as UI
+participant "DashboardController" as C
+participant "DashboardServiceImpl" as S
+participant "DashboardQueryRepository\n(JdbcTemplate)" as R
+database "PostgreSQL\nv_dash_* VIEW'leri" as DB
+participant "CsvTransactionExporter\n(ReportExporter)" as X
+
+Admin -> UI : /admin/dashboard
+UI -> C : GET /api/admin/dashboard
+C -> C : @PreAuthorize hasRole('ADMIN')
+C -> S : adminDashboard()
+S -> R : sayaçlar, GMV, komisyon, aylık, şehir, çap
+R -> DB : SELECT ... FROM v_dash_*
+DB --> R : satırlar
+R --> S : DTO parçaları
+S --> C : AdminDashboardResponse
+C --> UI : 200 JSON
+UI --> Admin : KPI + Recharts grafikleri
+
+Admin -> UI : "CSV indir" (from/to)
+UI -> C : GET /api/admin/reports/transactions.csv
+C -> S : transactions(from, to)
+S -> R : transactions(from, to)
+R -> DB : SELECT ... v_dash_agreements
+S --> C : List<TransactionRow>
+C -> X : export(writer)
+note right of X : writeHeader (BOM) -> writeRow* -> writeFooter (TOPLAM)
+X --> C : UTF-8 CSV
+C --> UI : 200 text/csv (attachment)
+UI --> Admin : dosya iner
+@enduml

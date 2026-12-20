@@ -1,0 +1,51 @@
+# AI Kullanım Kaydı — Yusuf
+
+> Kural: PLAN Bölüm 18. Ekran görüntüleri Yusuf tarafından eklenecek (`screenshots/yusuf/`).
+
+## AI-yusuf-01
+- **Tarih:** 2026-12-21
+- **Araç / Model:** Claude Code (Claude desktop, Code sekmesi) — Claude Sonnet 5.5
+- **Amaç:** Dashboard modülü: `v_dash_*` VIEW'leri, `DashboardQueryRepository`, `DashboardServiceImpl`, `DashboardController`, Template Method ile `ReportExporter`/`CsvTransactionExporter`.
+- **Prompt:** "kanka ben bu ödevde ne yapıcam benim yerime halletmen lazım" (+ `SurplusLoop_Gorev_Dagilimi.md` ekte), ardından "Dashboard kodu".
+- **Yanıt özeti:** Repo incelendi; sözleşmelere ve klasör sahipliğine uygun şekilde yalnızca `dashboard/` ve `db/views/` altında kod yazıldı; Testcontainers ile 20 test koşturuldu.
+- **Kullanım:** Tüm dashboard backend kodu ve testleri AI tarafından yazıldı; Yusuf inceleyip commit edecek.
+- **Doğrulama:** `./mvnw test -Dtest='Dashboard*,CsvTransaction*'` → 20/20 yeşil. KPI değerleri fixture'dan elle hesaplanıp testlere yazıldı.
+- **Sorun/sınırlama:** (1) Varsayılan JDK 25 ile Lombok derlenmedi → JDK 21 kullanıldı. (2) Çevrimdışı Maven yeterli değildi, eklentiler indirildi. (3) Frontend yalnızca `tsc`/eslint ile doğrulandı, tarayıcıda gezilmedi.
+- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-01.png` *(eklenecek)*
+- **Kod konumu:** `backend/src/main/java/com/surplusloop/dashboard/`, `backend/src/main/resources/db/views/R__yusuf_dashboard_views.sql`
+
+## AI-yusuf-02
+- **Tarih:** 2026-12-21
+- **Araç / Model:** Claude Code — Claude Sonnet 5.5
+- **Amaç:** Frontend: `HomePage`, `DashboardPage`, `AdminDashboardPage` (Recharts), `api.ts`/`mocks.ts`/`types.ts`.
+- **Prompt:** "Dashboard kodu" (aynı oturum).
+- **Yanıt özeti:** MUI + TanStack Query + Recharts ile sayfalar; mock modu `VITE_USE_MOCKS`.
+- **Kullanım:** Tüm dosyalar AI üretimi.
+- **Doğrulama:** `npx tsc -b` ve `npx eslint --max-warnings 0` temiz. Görsel kontrol **yapılmadı**.
+- **Sorun/sınırlama:** Ana sayfa arama kutusu `/search?q=`'ya gider; Polat'ın sayfası `q`'yu okuyor mu doğrulanmadı.
+- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-02.png` *(eklenecek)*
+- **Kod konumu:** `frontend/src/features/dashboard/`, `frontend/src/features/home/`
+
+## AI-yusuf-03
+- **Tarih:** 2026-12-21
+- **Araç / Model:** Claude Code — Claude Sonnet 5.5
+- **Amaç:** E2E ve güvenlik testleri (`FullMarketplaceFlowIT`, `ErrorScenariosIT`, `SecurityValidationIT`).
+- **Prompt:** "kanka geri kalan her şeyi hallet şuan çok yorgunum beni sadece basit işler için meşgul et"
+- **Yanıt özeti:** Mevcut modüllerle koşabilen 13 test yazıldı, Furkan/Polat bağımlı 2 test `@Disabled`.
+- **Kullanım:** Tüm test kodu AI üretimi.
+- **Doğrulama:** 15 testten 13 çalıştı ve geçti. İlk koşuda 6 test yanlış varsayımla düştü (yayın için fotoğraf zorunlu); ikinci koşuda `@Valid`'in `@PreAuthorize`'dan önce çalıştığı bulundu (test raporu bulgu #1).
+- **Sorun/sınırlama:** AI başta yayın ön şartını (foto) atlamıştı — gerçek yanıtlar okunarak düzeltildi.
+- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-03.png` *(eklenecek)*
+- **Kod konumu:** `backend/src/test/java/com/surplusloop/e2e/`
+
+## AI-yusuf-04
+- **Tarih:** 2026-12-21
+- **Araç / Model:** Claude Code — Claude Sonnet 5.5
+- **Amaç:** Dokümanlar: SRS v1, use-case ve sıra diyagramı, modül dokümanı, paydaş/ziyaret şablonları, test raporu, birleşik AI log, sunum taslağı.
+- **Prompt:** "kanka geri kalan her şeyi hallet…"
+- **Yanıt özeti:** Dokümanlar PLAN şablonlarına göre yazıldı. **Paydaş bulgusu uydurulmadı**; tablolar boş bırakıldı.
+- **Kullanım:** Tüm metinler AI taslağı; Yusuf okuyup kendi cümleleriyle düzeltmeli.
+- **Doğrulama:** FR listesi PLAN 16.1 ile, test ID'leri gerçek test sınıflarıyla karşılaştırıldı.
+- **Sorun/sınırlama:** Polat ve Furkan modülleri henüz olmadığı için izlenebilirlik satırları "hazırlanıyor".
+- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-04.png` *(eklenecek)*
+- **Kod konumu:** `docs/requirements/`, `docs/uml/yusuf-*`, `docs/test-report*`, `docs/ai-log/`, `docs/presentation/`
