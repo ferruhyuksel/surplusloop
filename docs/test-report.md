@@ -26,7 +26,7 @@ Ayrıntılı TC tabloları kişi bazlıdır:
 
 ## 4. Özet ve kapsam
 Kişi bazlı test sayıları (tablo satırı): Ferruh 44, Seyyidziya 32, Emircan 32, Yusuf 38. Polat ve Furkan'ın sayıları kendi dosyalarında; toplam hedef ≥ 100 aşıldı (157 test).
-Kapsam (JaCoCo): `./mvnw verify` (2026-12-21, tüm modüller `develop`'ta): **157 test, 0 hata, 0 atlanan**. JaCoCo satır kapsamı **%89,4** (2335/2613). Hedef (NFR-TEST-01): ≥ %60 → ✅. JaCoCo ekran görüntüsü: `docs/test-report/screenshots/jacoco.png` *(eklenecek: `backend/target/site/jacoco/index.html` sayfasının ekran görüntüsü)*.
+Kapsam (JaCoCo): `./mvnw verify` (2026-12-21, tüm modüller `develop`'ta): **157 test, 0 hata, 0 atlanan**. JaCoCo satır kapsamı **%89,4** (2335/2613). Hedef (NFR-TEST-01): ≥ %60 → ✅. JaCoCo raporu (toplam: komut %89, dal %71): ![JaCoCo toplam](test-report/screenshots/jacoco.png) — paket bazlı görünüm: [jacoco-paketler.png](test-report/screenshots/jacoco-paketler.png).
 
 ## 5. Bulunan hatalar
 Kişi raporlarındaki "Bulunan hatalar" bölümlerinin birleşimi + `test-report/yusuf.md` bulgu #1–3. (Ferruh: admin aramada null parametre 500 hatası; Testcontainers/Docker API uyumsuzluğu; axios FormData başlığı.)
