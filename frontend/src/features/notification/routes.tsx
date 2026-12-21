@@ -1,13 +1,14 @@
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from '../../app/ProtectedRoute';
-import { PlaceholderPage } from '../../shared/components/PlaceholderPage';
-// features/notification/routes.tsx — sahibi Polat. PlaceholderPage'leri gerçek sayfalarla değiştir.
+import { NotificationsPage } from './pages/NotificationsPage';
+
+// features/notification/routes.tsx — sahibi Polat.
 export const notificationRoutes: RouteObject[] = [
   {
     path: '/notifications',
     element: (
       <ProtectedRoute>
-        <PlaceholderPage title="Bildirimler" owner="Polat" />
+        <NotificationsPage />
       </ProtectedRoute>
     ),
   },

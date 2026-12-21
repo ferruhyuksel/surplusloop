@@ -1,14 +1,16 @@
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from '../../app/ProtectedRoute';
-import { PlaceholderPage } from '../../shared/components/PlaceholderPage';
-// features/search/routes.tsx — sahibi Polat. PlaceholderPage'leri gerçek sayfalarla değiştir.
+import { SavedSearchesPage } from './pages/SavedSearchesPage';
+import { SearchPage } from './pages/SearchPage';
+
+// features/search/routes.tsx — sahibi Polat.
 export const searchRoutes: RouteObject[] = [
-  { path: '/search', element: <PlaceholderPage title="Arama" owner="Polat" /> },
+  { path: '/search', element: <SearchPage /> },
   {
     path: '/my/saved-searches',
     element: (
       <ProtectedRoute roles={['BUYER']}>
-        <PlaceholderPage title="Kayıtlı aramalar" owner="Polat" />
+        <SavedSearchesPage />
       </ProtectedRoute>
     ),
   },
