@@ -49,3 +49,16 @@
 - **Sorun/sınırlama:** Polat ve Furkan modülleri henüz olmadığı için izlenebilirlik satırları "hazırlanıyor".
 - **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-04.png` *(eklenecek)*
 - **Kod konumu:** `docs/requirements/`, `docs/uml/yusuf-*`, `docs/test-report*`, `docs/ai-log/`, `docs/presentation/`
+
+## AI-yusuf-05
+- **Tarih:** 2026-12-21
+- **Araç / Model:** Claude Code — Claude Sonnet 5.5
+- **Amaç:** Furkan ve Polat modülleri `develop`'a girince TC-E2E-02 (tam akış) ve TC-E2E-07 (anlaşma hataları) testlerini gerçek gövdeyle yazmak; `@Disabled` kaldırmak; raporları güncellemek.
+- **Prompt:** Ferruh'un `yusuf-kalan-gorevler.md` dosyası eklenerek "bitir kanka şu ödevi".
+- **Yanıt özeti:** Gerçek uç yolları ve DTO'lar controller kodundan okundu; `E2eSupport`'a öner/onayla/teslim/bildirim yardımcıları eklendi; 1 tam akış + 4 hata testi yazıldı.
+- **Kullanım:** Tüm test kodu AI üretimi; Yusuf inceleyip commit eder.
+- **Doğrulama:** `./mvnw verify` → 157 test, 0 hata, 0 atlanan; JaCoCo %89,4.
+- **Sorun/sınırlama:** AI, TC-E2E-07b'yi ilk yazdığında tüm stokla kurdu ve gerçek bir hata çıkardı (satılan ilan iptalden sonra `CLOSED` kalıyor). Hata gizlenmedi: test kısmi miktarla yazıldı, bulgu test raporuna (#4) eklendi.
+- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-05.png` *(eklenecek)*
+- **Kod konumu:** `backend/src/test/java/com/surplusloop/e2e/`
+

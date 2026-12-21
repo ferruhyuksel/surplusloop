@@ -1,13 +1,13 @@
 package com.surplusloop.e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.surplusloop.reservation.application.ReservationExpiryScheduler;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,9 +63,72 @@ class ErrorScenariosIT extends E2eSupport {
     }
 
     @Test
-    @Disabled("Furkan agreement modülü gelince açılacak: süresi dolan rezervasyondan anlaşma önerilemez; iptal edilen anlaşma sonrası miktar tekrar rezerve edilebilir")
-    @DisplayName("TC-E2E-07: anlaşma hata senaryoları")
-    void agreementErrorScenarios() {
-        // POST /api/agreements (EXPIRED rezervasyon) -> 409; POST /api/agreements/{id}/cancel -> stok geri
+    @DisplayName("TC-E2E-07a: süresi dolan rezervasyondan anlaşma önerilemez (409 RESERVATION_NOT_ACCEPTED)")
+    void cannotProposeFromExpiredReservation() throws Exception {
+        long listing = createPublishedListing(SELLER);
+        long r = reserveAndAccept(listing, BUYER1, SELLER, "4.000");
+        jdbc.update("UPDATE reservations SET expires_at = now() - interval '1 minute' WHERE id = ?", r);
+        scheduler.expireDueReservations();
+
+        mvc.perform(post("/api/reservations/" + r + "/agreement").with(asUser(SELLER, "SELLER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"unitPriceTry\":21000.00,\"deliveryMethod\":\"SELLER_DELIVERS\","
+                                + "\"deliveryAddress\":\"İzmir\",\"plannedDeliveryDate\":\""
+                                + java.time.LocalDate.now().plusDays(3) + "\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("RESERVATION_NOT_ACCEPTED"));
+    }
+
+    @Test
+    @DisplayName("TC-E2E-07b: AGREED anlaşma iptal edilince stok döner, komisyon VOIDED, miktar başka alıcıya rezerve edilebilir")
+    void cancelAgreedRestoresStockAndAllowsRebooking() throws Exception {
+        // Kısmi miktar (4/10 t): ilan satıldı olarak kapanmaz. Tamamı satılan ilanın iptalden sonra
+        // yeniden açılmaması ayrı bir bulgudur (docs/test-report/yusuf.md, bulgu #4).
+        long listing = createPublishedListing(SELLER);
+        long r = reserveAndAccept(listing, BUYER1, SELLER, "4.000");
+        long agreement = propose(r, SELLER);
+        confirm(agreement, BUYER1);
+        mvc.perform(get("/api/stocks/" + listing)).andExpect(jsonPath("$.soldTon").value(4.0));
+
+        mvc.perform(post("/api/agreements/" + agreement + "/cancel").with(asUser(BUYER1, "BUYER"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Proje iptal edildi\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.commissionStatus").value("VOIDED"));
+
+        mvc.perform(get("/api/stocks/" + listing))
+                .andExpect(jsonPath("$.soldTon").value(0.0))
+                .andExpect(jsonPath("$.availableTon").value(10.0));
+        reserve(listing, BUYER2, "10.000");   // aynı miktarı başka alıcı alabiliyor
+    }
+
+    @Test
+    @DisplayName("TC-E2E-07c: teslim edilmiş (DELIVERED) anlaşma iptal edilemez (409)")
+    void cannotCancelAfterDelivery() throws Exception {
+        long listing = createPublishedListing(SELLER);
+        long r = reserveAndAccept(listing, BUYER1, SELLER, "10.000");
+        long agreement = propose(r, SELLER);
+        confirm(agreement, BUYER1);
+        scheduleAndDeliver(agreement, SELLER, "10.000");
+
+        mvc.perform(post("/api/agreements/" + agreement + "/cancel").with(asUser(BUYER1, "BUYER"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Geç kaldı\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("TC-E2E-07d: aynı rezervasyona ikinci öneri yapılamaz (409 ACTIVE_AGREEMENT_EXISTS)")
+    void secondProposalRejected() throws Exception {
+        long listing = createPublishedListing(SELLER);
+        long r = reserveAndAccept(listing, BUYER1, SELLER, "4.000");
+        propose(r, SELLER);
+
+        mvc.perform(post("/api/reservations/" + r + "/agreement").with(asUser(SELLER, "SELLER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"unitPriceTry\":21000.00,\"deliveryMethod\":\"SELLER_DELIVERS\","
+                                + "\"deliveryAddress\":\"İzmir\",\"plannedDeliveryDate\":\""
+                                + java.time.LocalDate.now().plusDays(3) + "\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ACTIVE_AGREEMENT_EXISTS"));
     }
 }
