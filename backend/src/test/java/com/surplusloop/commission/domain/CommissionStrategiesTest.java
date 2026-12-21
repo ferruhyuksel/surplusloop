@@ -23,6 +23,7 @@ class CommissionStrategiesTest {
     @CsvSource({
             "100000.00, 3000.00",
             "333.50,    10.01",
+            "100.50,    3.02",
             "1.00,      0.03"
     })
     void percentageCalculatesAndRoundsHalfUp(String baseAmount, String expected) throws Exception {
@@ -48,6 +49,7 @@ class CommissionStrategiesTest {
     @CsvSource({
             "100000.00, 4000.00",
             "100000.01, 3000.00",
+            "100000.50, 3000.02",
             "500000.00, 15000.00",
             "500000.01, 10000.00"
     })
@@ -78,12 +80,19 @@ class CommissionStrategiesTest {
                 .isInstanceOf(ValidationException.class);
     }
 
-    @Test
-    void fixedPlusPercentageCalculatesAndRejectsNegativeFixed() throws Exception {
+    @ParameterizedTest
+    @CsvSource({
+            "100000.00, 1750.00",
+            "100.34,    251.51"
+    })
+    void fixedPlusPercentageCalculatesAndRoundsHalfUp(String baseAmount, String expected) throws Exception {
         JsonNode params = mapper.readTree("{\"fixed\":250,\"rate\":0.015}");
-        BigDecimal result = fixedPlus.calculate(new BigDecimal("100000.00"), params);
-        assertThat(result).isEqualByComparingTo("1750.00");
+        BigDecimal result = fixedPlus.calculate(new BigDecimal(baseAmount), params);
+        assertThat(result).isEqualByComparingTo(expected);
+    }
 
+    @Test
+    void fixedPlusPercentageRejectsNegativeFixed() throws Exception {
         JsonNode negativeFixed = mapper.readTree("{\"fixed\":-5,\"rate\":0.015}");
         assertThatThrownBy(() -> fixedPlus.validateParameters(negativeFixed))
                 .isInstanceOf(ValidationException.class);

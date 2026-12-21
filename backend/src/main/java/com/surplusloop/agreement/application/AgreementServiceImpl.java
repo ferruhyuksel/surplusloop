@@ -87,17 +87,17 @@ public class AgreementServiceImpl {
         ReservationSummary reservation = reservationLifecycleService.getAcceptedForAgreement(reservationId);
 
         if (!reservation.sellerId().equals(sellerId)) {
-            throw new ForbiddenException("Only the listing seller can propose an agreement");
+            throw new ForbiddenException("Yalnızca ilan sahibi satıcı satış anlaşması önerebilir.");
         }
         if (agreementRepository.existsByReservationIdAndStatusNot(reservationId, AgreementStatus.CANCELLED)) {
-            throw new ConflictException("ACTIVE_AGREEMENT_EXISTS", "An active agreement already exists for this reservation");
+            throw new ConflictException("ACTIVE_AGREEMENT_EXISTS", "Bu rezervasyon için zaten aktif bir satış anlaşması bulunmaktadır.");
         }
         if (request.plannedDeliveryDate().isBefore(LocalDate.now(clock))) {
-            throw new ValidationException("Planned delivery date cannot be in the past");
+            throw new ValidationException("Planlanan teslimat tarihi geçmiş bir tarih olamaz.");
         }
         if (request.deliveryMethod() == DeliveryMethod.SELLER_DELIVERS
                 && (request.deliveryAddress() == null || request.deliveryAddress().isBlank())) {
-            throw new ValidationException("Delivery address is required when seller delivers");
+            throw new ValidationException("Satıcı teslimatında teslimat adresi zorunludur.");
         }
 
         BigDecimal totalAmount = reservation.quantityTon()
@@ -132,7 +132,7 @@ public class AgreementServiceImpl {
         Long userId = currentUserProvider.currentUserId();
         SaleAgreement agreement = findAgreement(agreementId);
         if (!agreement.isParty(userId) && !currentUserProvider.hasRole(Role.ADMIN)) {
-            throw new ForbiddenException("Access denied to this agreement");
+            throw new ForbiddenException("Bu satış anlaşmasına erişim yetkiniz bulunmamaktadır.");
         }
         return toResponse(agreement, userId);
     }
@@ -201,11 +201,11 @@ public class AgreementServiceImpl {
         transitionPolicy.validate(agreement, AgreementAction.SCHEDULE_DELIVERY, actorId);
 
         if (request.scheduledDate().isBefore(LocalDate.now(clock))) {
-            throw new ValidationException("Scheduled delivery date cannot be in the past");
+            throw new ValidationException("Planlanan sevkiyat tarihi geçmiş bir tarih olamaz.");
         }
         String normalizedPlate = request.vehiclePlate().trim().toUpperCase(Locale.ROOT);
         if (!TURKISH_PLATE_PATTERN.matcher(normalizedPlate).matches()) {
-            throw new ValidationException("Invalid Turkish vehicle plate format");
+            throw new ValidationException("Geçersiz araç plakası formatı.");
         }
 
         Delivery delivery = deliveryRepository.findByAgreementId(agreementId)
@@ -234,14 +234,14 @@ public class AgreementServiceImpl {
         transitionPolicy.validate(agreement, AgreementAction.RECORD_DELIVERY, actorId);
 
         if (!fileStorageService.exists(request.proofFileId())) {
-            throw new ValidationException("Delivery proof file does not exist");
+            throw new ValidationException("Teslimat kanıt dosyası bulunamadı.");
         }
         if (request.deliveredQuantityTon().compareTo(agreement.getQuantityTon()) != 0) {
-            throw new ValidationException("Delivered quantity must equal agreed quantity");
+            throw new ValidationException("Teslim edilen miktar anlaşma miktarına eşit olmalıdır.");
         }
 
         Delivery delivery = deliveryRepository.findByAgreementId(agreementId)
-                .orElseThrow(() -> new NotFoundException("Delivery schedule not found for agreement " + agreementId));
+                .orElseThrow(() -> new NotFoundException("Anlaşma için sevkiyat planı bulunamadı: " + agreementId));
         delivery.recordDelivery(
                 request.deliveredQuantityTon(),
                 request.proofFileId(),
@@ -307,7 +307,7 @@ public class AgreementServiceImpl {
 
     private SaleAgreement findAgreement(Long agreementId) {
         return agreementRepository.findById(agreementId)
-                .orElseThrow(() -> new NotFoundException("Agreement " + agreementId + " not found"));
+                .orElseThrow(() -> new NotFoundException("Satış anlaşması bulunamadı: " + agreementId));
     }
 
     private AgreementResponse toResponse(SaleAgreement agreement, Long viewerUserId) {
