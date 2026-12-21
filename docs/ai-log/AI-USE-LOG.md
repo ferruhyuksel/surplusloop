@@ -11,7 +11,7 @@ Kaynak kayıtlar: `ferruh.md`, `seyyidziya.md`, `emircan.md`, `yusuf.md` (Polat 
 | AI-ferruh-04 | Ferruh | 2026-12-17 | Claude Code — Opus 5.5 | PR #19 kod incelemesi | İnceleme | insan teyidi önerildi |
 | AI-seyyidziya-01..05 | Seyyidziya | 2026-12-17 | Gemini | seed, diyagram, listing backend/frontend, PR düzeltmeleri | Çoğunlukla AI | CI, 31 test |
 | AI-emircan-01..03 | Emircan | 2026-12-17 | Antigravity — Gemini | stock/reservation backend, testler, frontend | Çoğunlukla AI | 28 test, eşzamanlılık testi |
-| AI-yusuf-01..04 | Yusuf | 2026-12-21 | Claude Code — Sonnet 5.5 | dashboard, frontend, E2E/güvenlik, dokümanlar | Çoğunlukla AI | 33 test yeşil, tsc/eslint |
+| AI-yusuf-01..05 | Yusuf | 2026-12-21 | Claude Code — Sonnet 5.5 | dashboard, frontend, E2E/güvenlik, dokümanlar | Çoğunlukla AI | 157 test yeşil (verify), tsc/eslint |
 
 ## 2. Faydalar
 - Sözleşme tabanlı iskelet (Ek A–E) hızla koda dönüştü; 6 kişilik ekip ilk günlerde bağımsız ilerledi.

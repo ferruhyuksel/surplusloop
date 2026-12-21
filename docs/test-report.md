@@ -16,8 +16,8 @@ Ayrıntılı TC tabloları kişi bazlıdır:
 | Seyyidziya (listing) | [test-report/seyyidziya.md](test-report/seyyidziya.md) | TC-LST-01..31 |
 | Emircan (stock, reservation) | [test-report/emircan.md](test-report/emircan.md) | TC-STK-01..08, TC-RSV-01..23 |
 | Yusuf (dashboard, E2E, güvenlik) | [test-report/yusuf.md](test-report/yusuf.md) | TC-DSH-01..20, TC-E2E-01..07, TC-SEC-01..08 |
-| Polat (search, notification) | *(modül teslim edilince eklenecek)* | TC-SRC/NTF |
-| Furkan (agreement, commission) | *(modül teslim edilince eklenecek)* | TC-AGR/COM |
+| Polat (search, notification) | [test-report/polat.md](test-report/polat.md) | TC-SRC/NTF |
+| Furkan (agreement, commission) | [test-report/furkan.md](test-report/furkan.md) | TC-AGR/COM |
 
 Örnek (eşzamanlılık):
 | TC ID | FR | Tür | Senaryo | Beklenen | Durum | Sınıf#metot |
@@ -25,8 +25,8 @@ Ayrıntılı TC tabloları kişi bazlıdır:
 | TC-RSV-16 | FR-RSV-02 | Concurrency | 10 alıcı × 3 ton, 10 tonluk stok | 3 başarı, 7 × 409, reserved=9.000 | ✅ | `ReservationConcurrencyIT` |
 
 ## 4. Özet ve kapsam
-Kişi bazlı test sayıları (tablo satırı): Ferruh 44, Seyyidziya 32, Emircan 32, Yusuf 35 (2 devre dışı). Polat ve Furkan eklenince toplam hedef ≥ 100.
-Kapsam (JaCoCo): `./mvnw verify` (2026-12-21, develop + Yusuf dalı): **87 test, 0 hata, 2 atlanan** (Furkan/Polat bekleyen E2E). JaCoCo satır kapsamı **%86,1** (1542/1790); `*.application` servis katmanı **%87,2**; `dashboard` paketi **%96,6**. Hedef (NFR-TEST-01): ≥ %60 / servis ≥ %75 → ✅. JaCoCo ekran görüntüsü: `docs/test-report/screenshots/jacoco.png` *(eklenecek)*.
+Kişi bazlı test sayıları (tablo satırı): Ferruh 44, Seyyidziya 32, Emircan 32, Yusuf 38. Polat ve Furkan'ın sayıları kendi dosyalarında; toplam hedef ≥ 100 aşıldı (157 test).
+Kapsam (JaCoCo): `./mvnw verify` (2026-12-21, tüm modüller `develop`'ta): **157 test, 0 hata, 0 atlanan**. JaCoCo satır kapsamı **%89,4** (2335/2613). Hedef (NFR-TEST-01): ≥ %60 → ✅. JaCoCo ekran görüntüsü: `docs/test-report/screenshots/jacoco.png` *(eklenecek: `backend/target/site/jacoco/index.html` sayfasının ekran görüntüsü)*.
 
 ## 5. Bulunan hatalar
 Kişi raporlarındaki "Bulunan hatalar" bölümlerinin birleşimi + `test-report/yusuf.md` bulgu #1–3. (Ferruh: admin aramada null parametre 500 hatası; Testcontainers/Docker API uyumsuzluğu; axios FormData başlığı.)
@@ -35,6 +35,6 @@ Kişi raporlarındaki "Bulunan hatalar" bölümlerinin birleşimi + `test-report
 `SecurityValidationIT` (TC-SEC-01..08): kimliksiz 401, IDOR (ilan, rezervasyon), rol yükseltme, SQL enjeksiyonu, 5 MB üstü dosya, bozuk gövde, hata yanıtı sızıntısı. Ek: `AuthControllerIT`, `SecurityIT` (Ferruh).
 
 ## 7. Sınırlı alanlar
-- Polat/Furkan modülleri ve onlara bağlı 2 E2E test (TC-E2E-02, 07) bekliyor.
+- Tamamı satılan ilan, anlaşma iptalinden sonra yeniden açılmıyor (yusuf.md bulgu #4): issue açılacak.
 - Frontend için otomatik test yok (yalnız `tsc` + eslint); Playwright senaryosu opsiyonel, yapılmadı.
 - Yük/performans testi (NFR-PERF-01) Polat'ın aramasıyla birlikte yapılacak.

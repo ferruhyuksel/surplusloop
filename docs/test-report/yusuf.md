@@ -1,7 +1,7 @@
 # Test Raporu — Yusuf (`dashboard`, E2E, güvenlik)
 
 Ortam: JDK 21, Spring Boot 3.3, PostgreSQL 16 (Testcontainers), 2026-12-21, yerel `./mvnw test -Dtest=...`. Fixture ID aralığı: 600–699.
-Toplam: **35 test metodu** (33 çalışır, 2 `@Disabled` — Furkan/Polat modülleri bekleniyor). Çalıştırılan 33 testin hepsi ✅.
+Toplam: **38 test metodu**, hepsi çalışır ve ✅ (atlanan 0). Furkan ve Polat modülleri `develop`'a girince TC-E2E-02 ve TC-E2E-07 gerçek gövdeyle yazıldı.
 
 | TC ID | FR | Tür | Senaryo | Ön koşul | Adımlar | Beklenen | Gerçek | Durum | Sınıf#metot |
 |---|---|---|---|---|---|---|---|---|---|
@@ -26,12 +26,15 @@ Toplam: **35 test metodu** (33 çalışır, 2 `@Disabled` — Furkan/Polat modü
 | TC-DSH-19 | NFR-SEC-02 | Unit | CSV formül enjeksiyonu | `=HYPERLINK`, `+cmd` | `export()` | başına `'` | Aynı | ✅ | `CsvTransactionExporterTest#neutralizesFormulaInjection` |
 | TC-DSH-20 | FR-DSH-02 | Unit | Alt toplam, null komisyon | — | `export()` | `300,75;3,00` | Aynı | ✅ | `CsvTransactionExporterTest#footerSumsTotalsIgnoringNullCommission` |
 | TC-E2E-01 | FR-LST/RSV/DSH | E2E | ilan→yayın→2 alıcı→409→kabul→pano→audit | e2e fixture | API zinciri | stok 10/10, pano ve audit tutarlı | Aynı | ✅ | `FullMarketplaceFlowIT#listingToAcceptedReservation` |
-| TC-E2E-02 | FR-AGR/COM/NTF | E2E | tam akış (anlaşma→tamamlama) | Furkan+Polat modülleri | — | komisyon FINAL, ilan SOLD | — | ⏸ Disabled | `FullMarketplaceFlowIT#fullFlowWithAgreementAndDelivery` |
+| TC-E2E-02 | FR-AGR/COM/NTF/DSH | E2E | Tam akış: kayıtlı arama → ilan → rezerve+kabul → öner → onayla → teslimat → tamamla | e2e fixture | API zinciri | LISTING_MATCH bildirimi; AGREED, rezervasyon CONVERTED, stok sold=10; ilan SOLD; DELIVERED → COMPLETED; komisyon FINAL (admin listesinde); satıcı panosu 1 işlem / 210.000 ₺; audit PROPOSED..COMPLETED; AGREEMENT_PROPOSED, AGREEMENT_CONFIRMED, TRANSACTION_COMPLETED bildirimleri | Aynı | ✅ | `FullMarketplaceFlowIT#fullFlowWithAgreementAndDelivery` |
 | TC-E2E-03 | NFR-SEC-01 | E2E | Yabancı satıcı kabul edemez | rezervasyon var | `accept` (SELLER2) | 403, incoming listesi boş | Aynı | ✅ | `FullMarketplaceFlowIT#foreignSellerCannotAccept` |
 | TC-E2E-04 | FR-ADM-01 | E2E | Akış ortasında askıya alınan alıcı | rezervasyon var | admin askıya al → yeni rezervasyon | 403 ACCOUNT_SUSPENDED | Aynı | ✅ | `ErrorScenariosIT#suspendedBuyerCannotReserve` |
 | TC-E2E-05 | FR-RSV-04 | E2E | Süresi dolan rezervasyon kabul edilemez | rezervasyon | süreyi geçir, scheduler | 409, stok 0 | Aynı | ✅ | `ErrorScenariosIT#expiredReservationCannotBeAccepted` |
 | TC-E2E-06 | FR-RSV-03 | E2E | İptalden sonra miktar tekrar rezerve edilir | 6 t rezerve | iptal → başka alıcı 10 t | 201 | Aynı | ✅ | `ErrorScenariosIT#cancelledQuantityCanBeReservedAgain` |
-| TC-E2E-07 | FR-AGR-04 | E2E | Anlaşma hata senaryoları | Furkan modülü | — | — | — | ⏸ Disabled | `ErrorScenariosIT#agreementErrorScenarios` |
+| TC-E2E-07a | FR-AGR-01 | E2E | Süresi dolan rezervasyondan öneri | kabul edilmiş rezervasyon, süre geçti | öner | 409 RESERVATION_NOT_ACCEPTED | Aynı | ✅ | `ErrorScenariosIT#cannotProposeFromExpiredReservation` |
+| TC-E2E-07b | FR-AGR-04 | E2E | AGREED anlaşmayı iptal et (4/10 t) | AGREED anlaşma | iptal → başka alıcı 10 t rezerve | CANCELLED, komisyon VOIDED, sold 0, 201 | Aynı | ✅ | `ErrorScenariosIT#cancelAgreedRestoresStockAndAllowsRebooking` |
+| TC-E2E-07c | FR-AGR-04 | E2E | DELIVERED sonrası iptal | teslim edilmiş anlaşma | iptal | 409 | Aynı | ✅ | `ErrorScenariosIT#cannotCancelAfterDelivery` |
+| TC-E2E-07d | FR-AGR-01 | E2E | Aynı rezervasyona ikinci öneri | PROPOSED anlaşma var | ikinci öneri | 409 ACTIVE_AGREEMENT_EXISTS | Aynı | ✅ | `ErrorScenariosIT#secondProposalRejected` |
 | TC-SEC-01 | NFR-SEC-01 | Security | Kimliksiz istekler | — | 6 istek | 401 | Aynı | ✅ | `SecurityValidationIT#anonymousIs401` |
 | TC-SEC-02 | NFR-SEC-01 | Security | İlan IDOR (PUT/withdraw/DELETE) | ilan satıcı 681'in | satıcı 685 dener | 2xx/5xx değil, ilan değişmez | Aynı | ✅ | `SecurityValidationIT#listingIdor` |
 | TC-SEC-03 | NFR-SEC-01 | Security | Rezervasyon IDOR | rezervasyon alıcı 682'nin | alıcı 683 görür/iptal; alıcı kabul | 403 | Aynı | ✅ | `SecurityValidationIT#reservationIdor` |
@@ -47,3 +50,4 @@ Toplam: **35 test metodu** (33 çalışır, 2 `@Disabled` — Furkan/Polat modü
 | 1 | `POST /api/listings` geçersiz gövdeyle BUYER'dan 403 yerine **400** döner (`@Valid` argüman çözümlemesi `@PreAuthorize`'dan önce çalışır). Ölümcül değil (ilan oluşmaz) ama alan hatalarını yetkisiz kullanıcıya gösterir. | Düşük | Seyyidziya/Ferruh'a bildirilecek; test geçerli gövdeyle 403'ü doğrular |
 | 2 | Makinede varsayılan JDK 25 ile Lombok derlemesi çöküyor (`TypeTag :: UNKNOWN`); proje JDK 21 gerektirir. | Ortam | README'de JDK 21 vurgusu önerilir |
 | 3 | İlk E2E denemesi ilanı fotoğrafsız yayınlayamadı (`PHOTO_REQUIRED`) — iş kuralı doğru, test yardımcısı foto yükleyecek şekilde düzeltildi. | Test | Düzeltildi |
+| 4 | **Tamamı satılan ilan, anlaşma iptalinden sonra yeniden açılmıyor.** Stok geri dönüyor (`sold_ton` 0, müsait 10 t) ama ilan `CLOSED` kalıyor; yeni rezervasyon 409 `LISTING_NOT_AVAILABLE`. Kodda `CLOSED` → `PUBLISHED` geçişi yok (`ListingSoldOutListener` yalnızca kapatır). Kısmi miktarda (4/10 t) sorun yok, TC-E2E-07b bu yüzden kısmi miktarla yazıldı. | Orta | Seyyidziya (ilan yaşam döngüsü) ve Furkan (iptal) için issue açılmalı |
