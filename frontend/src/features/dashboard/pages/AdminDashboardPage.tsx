@@ -76,7 +76,7 @@ export function AdminDashboardPage() {
         <Grid item xs={12} md={5}>
           <ChartCard title="İlanlar (durum)">
             <BarChart data={statusData}>
-              <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis allowDecimals={false} />
+              <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" interval={0} fontSize={11} /><YAxis allowDecimals={false} />
               <Tooltip /><Bar dataKey="count" name="İlan" fill={COLORS[1]} />
             </BarChart>
           </ChartCard>
