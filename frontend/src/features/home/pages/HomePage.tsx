@@ -5,7 +5,8 @@ import LockClockIcon from '@mui/icons-material/LockClock';
 import PaidIcon from '@mui/icons-material/Paid';
 import SearchIcon from '@mui/icons-material/Search';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import { Alert, Box, Button, Chip, InputAdornment, LinearProgress, Paper, Stack, TextField, Typography } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Chip, InputAdornment, LinearProgress, Paper, Stack, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
@@ -21,6 +22,20 @@ const STEPS = [
   { icon: <LockClockIcon />, title: 'Rezerve et', text: 'İhtiyacın kadar tonu ayır. Aynı demir iki kişiye satılmaz.' },
   { icon: <PaidIcon />, title: 'Anlaş', text: 'Satıcı teklif verir, alıcı onaylar; komisyon baştan şeffaf.' },
   { icon: <LocalShippingIcon />, title: 'Teslim al', text: 'Teslimat kanıtla kaydedilir, onayla işlem kapanır.' },
+];
+
+const FAQ = [
+  { q: 'Aynı demir iki kişiye satılabilir mi?', a: 'Hayır. Rezervasyon sırasında miktar kilitlenir; iki alıcı aynı tonajı aynı anda alamaz.' },
+  { q: 'Rezervasyon süresi dolarsa ne olur?', a: 'Rezerve edilen miktar otomatik olarak tekrar müsait hale gelir.' },
+  { q: 'Komisyon ne zaman belli olur?', a: 'Anlaşma önerisinde komisyon önizlemesi gösterilir; işlem onaylandığında o oran sabitlenir.' },
+  { q: 'Fiyatlar nasıl belirleniyor?', a: 'Fiyatı satıcı ton başına belirler; alıcı çap, sınıf, durum ve konuma göre ilanları karşılaştırabilir.' },
+];
+
+const SERVICES = [
+  { icon: <FactCheckIcon />, title: 'Yapılandırılmış ilan', text: 'Çap, sınıf, boy, durum, sertifika ve konum alanlarıyla eksiksiz ilan.' },
+  { icon: <LockClockIcon />, title: 'Güvenli rezervasyon', text: 'Eşzamanlı taleplerde bile tonaj doğru kalır; süre dolunca otomatik serbest.' },
+  { icon: <SearchIcon />, title: 'Kayıtlı arama', text: 'Aradığın demir yayınlandığında bildirim al, ilanı ilk sen gör.' },
+  { icon: <LocalShippingIcon />, title: 'Teslimat kanıtı', text: 'İrsaliye fotoğrafıyla teslim kaydı, zaman çizelgesinde tüm adımlar.' },
 ];
 
 const TRUST = [
@@ -57,7 +72,11 @@ function HeroPreview() {
 export function HomePage() {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
-  const { data, isLoading, error } = useQuery({ queryKey: ['home', 'latest'], queryFn: () => getLatestListings(8) });
+  const { data, isLoading, error } = useQuery({ queryKey: ['home', 'latest'], queryFn: () => getLatestListings(16) });
+
+  const cities = new Set((data ?? []).map((l) => l.city)).size;
+  const tons = Math.round((data ?? []).reduce((a, l) => a + l.availableTon, 0));
+  const marquee = data ? [...data, ...data] : [];
 
   const goSearch = (text: string) => navigate(`/search${text.trim() ? `?q=${encodeURIComponent(text.trim())}` : ''}`);
   const onSearch = (e: FormEvent) => { e.preventDefault(); goSearch(q); };
@@ -108,6 +127,40 @@ export function HomePage() {
         </Alert>
       )}
 
+      {/* VİTRİN ŞERİDİ + İSTATİSTİK */}
+      {data && data.length > 0 && (
+        <Box>
+          <Box
+            aria-label="Öne çıkan ilanlar"
+            sx={{ overflow: 'hidden', mx: { xs: -2, sm: -3 }, py: 1,
+              maskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)',
+              '&:hover > div': { animationPlayState: 'paused' } }}
+          >
+            <Box sx={{ display: 'flex', gap: 2, width: 'max-content', animation: 'slideLeft 60s linear infinite',
+              '@keyframes slideLeft': { to: { transform: 'translateX(-50%)' } },
+              '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}>
+              {marquee.map((l, i) => (
+                <Paper key={`${l.id}-${i}`} variant="outlined" component={RouterLink} to={`/listings/${l.id}`}
+                  aria-hidden={i >= data.length} tabIndex={i >= data.length ? -1 : 0}
+                  sx={{ width: 210, p: 2, textDecoration: 'none', color: 'text.primary', flexShrink: 0, '&:hover': { borderColor: 'primary.main' } }}>
+                  <Typography fontFamily='"Plus Jakarta Sans", sans-serif' fontWeight={800} fontSize={26}>Ø{l.diameterMm}</Typography>
+                  <Typography variant="body2" color="text.secondary">{l.steelGrade} · {l.city}</Typography>
+                  <Typography fontWeight={700} color="primary.main" mt={1}>{new Intl.NumberFormat('tr-TR').format(l.unitPriceTry)} ₺/t</Typography>
+                </Paper>
+              ))}
+            </Box>
+          </Box>
+          <Grid container spacing={2} sx={{ mt: 2 }}>
+            {[[String(data.length) + '+', 'aktif ilan'], [`${tons.toLocaleString('tr-TR')} t`, 'müsait demir'], [String(cities), 'şehirde'], ['Ø8–Ø32', 'çap aralığı']].map(([n, l]) => (
+              <Grid item xs={6} md={3} key={l}>
+                <Typography fontFamily='"Plus Jakarta Sans", sans-serif' fontWeight={800} fontSize={{ xs: 32, md: 44 }} lineHeight={1.1}>{n}</Typography>
+                <Typography color="text.secondary">{l}</Typography>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+      )}
+
       {/* ÇAPA GÖRE GÖZAT */}
       <Box>
         <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>Çapa göre gözat</Typography>
@@ -141,8 +194,25 @@ export function HomePage() {
         {error && <Alert severity="warning">İlanlar şu an yüklenemedi.</Alert>}
         {data && data.length === 0 && <Typography color="text.secondary">Henüz yayınlanmış ilan yok.</Typography>}
         <Grid container spacing={2.5}>
-          {data?.map((l) => (
+          {data?.slice(0, 8).map((l) => (
             <Grid item xs={12} sm={6} md={3} key={l.id}><ListingCard listing={l} /></Grid>
+          ))}
+        </Grid>
+      </Box>
+
+      {/* HİZMETLER */}
+      <Box>
+        <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>Sürecin her adımında yanındayız</Typography>
+        <Typography color="text.secondary" sx={{ mb: 3 }}>İlandan teslimata kadar her şey tek platformda.</Typography>
+        <Grid container spacing={2.5}>
+          {SERVICES.map((s) => (
+            <Grid item xs={12} sm={6} md={3} key={s.title}>
+              <Paper variant="outlined" sx={{ p: 3, height: '100%', bgcolor: 'secondary.main', color: '#fff', borderColor: 'secondary.main' }}>
+                <Box sx={{ color: '#FB923C', mb: 2 }}>{s.icon}</Box>
+                <Typography fontWeight={800} fontSize={18} gutterBottom>{s.title}</Typography>
+                <Typography variant="body2" sx={{ color: '#CBD5E1' }}>{s.text}</Typography>
+              </Paper>
+            </Grid>
           ))}
         </Grid>
       </Box>
@@ -180,6 +250,26 @@ export function HomePage() {
           ))}
         </Grid>
       </Paper>
+
+      {/* KOMİSYON + SSS */}
+      <Box><Grid container spacing={4}>
+        <Grid item xs={12} md={5}>
+          <Typography variant="h4" component="h2" sx={{ mb: 1 }}>Şeffaf komisyon</Typography>
+          <Typography color="text.secondary" sx={{ mb: 2 }}>
+            Üyelik ücreti yok. Komisyon yalnızca tamamlanan işlemde alınır ve anlaşma önerisinde önceden gösterilir. Oranlar yönetici tarafından yapılandırılır; onaylanan işlemin oranı sonradan değişmez.
+          </Typography>
+          <Button component={RouterLink} to="/register" variant="contained">Hemen başla</Button>
+        </Grid>
+        <Grid item xs={12} md={7}>
+          <Typography variant="h4" component="h2" sx={{ mb: 2 }}>Sık sorulanlar</Typography>
+          {FAQ.map((f) => (
+            <Accordion key={f.q} variant="outlined" disableGutters sx={{ '&:before': { display: 'none' }, mb: 1, borderRadius: 2 }}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>{f.q}</Typography></AccordionSummary>
+              <AccordionDetails><Typography color="text.secondary">{f.a}</Typography></AccordionDetails>
+            </Accordion>
+          ))}
+        </Grid>
+      </Grid></Box>
 
       {/* CTA */}
       <Box sx={{ borderRadius: 4, p: { xs: 4, md: 6 }, textAlign: 'center', color: '#fff', bgcolor: 'secondary.main' }}>

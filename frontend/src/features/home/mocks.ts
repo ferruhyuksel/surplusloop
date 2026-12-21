@@ -21,4 +21,10 @@ export const mockLatestListings: ListingSummary[] = ([
   [1008, 'Ø18 B500C temiz stok', 18, 'B500C', 'STANDARD_12M', 'SURPLUS_CLEAN', true, 'Ankara', 'Sincan', 'Başkent Yapı', 21300, 2, 12, 'AVAILABLE'],
   [1009, 'Ø32 B500C kolon demiri', 32, 'B500C', 'STANDARD_12M', 'NEW_UNUSED', true, 'Bursa', 'Nilüfer', 'Uludağ İnşaat', 22400, 5, 25, 'AVAILABLE'],
   [1010, 'Ø22 B420C şantiye fazlası', 22, 'B420C', 'STANDARD_12M', 'SURPLUS_CLEAN', true, 'Antalya', 'Kepez', 'Akdeniz Yapı', 20900, 3, 9, 'AVAILABLE'],
+  [1011, 'Ø16 B420C şantiye artığı', 16, 'B420C', 'STANDARD_12M', 'SURPLUS_CLEAN', true, 'Kocaeli', 'Gebze', 'Körfez Yapı', 20700, 3, 14, 'AVAILABLE'],
+  [1012, 'Ø12 B500C kesilmiş boy', 12, 'B500C', 'CUT_PIECES', 'SURPLUS_CLEAN', true, 'Ankara', 'Yenimahalle', 'Başkent Yapı', 19800, 1, 4.5, 'AVAILABLE'],
+  [1013, 'Ø28 B500C kalın kesit', 28, 'B500C', 'STANDARD_12M', 'NEW_UNUSED', true, 'Konya', 'Selçuklu', 'Anadolu Yapı Ltd.', 22100, 5, 30, 'AVAILABLE'],
+  [1014, 'Ø10 B420C hafif paslı', 10, 'B420C', 'STANDARD_12M', 'LIGHT_SURFACE_RUST', false, 'Adana', 'Seyhan', 'Çukurova İnşaat', 16800, 1, 7, 'AVAILABLE'],
+  [1015, 'Ø20 B420C temiz stok', 20, 'B420C', 'STANDARD_12M', 'SURPLUS_CLEAN', true, 'Gaziantep', 'Şehitkamil', 'Güneydoğu Yapı', 20600, 4, 16, 'AVAILABLE'],
+  [1016, 'Ø14 B500C proje fazlası', 14, 'B500C', 'STANDARD_12M', 'SURPLUS_CLEAN', true, 'Samsun', 'Atakum', 'Karadeniz İnşaat', 21100, 2, 11, 'AVAILABLE'],
 ] as Parameters<typeof base>[0][]).map(base);
