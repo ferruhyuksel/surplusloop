@@ -138,8 +138,8 @@ Gerçek ödeme, gerçek kargo entegrasyonu, kısmi teslimat, iade, birden fazla 
 | # | İstenen | Sorumlu | Katkı | Nerede |
 |---|---|---|---|---|
 | 1 | Herkes anlamlı katkı + tüm sistemi anlama | Herkes | — | Git geçmişi, Bölüm 13 |
-| 2 | Paydaş gereksinim toplama | **Yusuf** | Polat + herkes 1 görüşme | `docs/requirements/stakeholder-findings.md` |
-| 3 | Endüstri ziyareti (+5 bonus), izinli | **Yusuf** | Polat | `docs/industry-visit/` |
+| 2 | Paydaş gereksinim toplama | **Yusuf** | Polat + herkes 1 görüşme | SRS bölüm 2 |
+| 3 | Endüstri ziyareti (+5 bonus), izinli | **Yusuf** | Polat | Yusuf yürüttü; repoda tutulmuyor |
 | 4 | Bulguların gereksinimlere etkisi | **Yusuf** | Herkes kendi modülü | SRS bölüm 2 |
 | 5 | AI kullanım kaydı + LLM sınırlamaları | **Yusuf** (birleştirme) | Herkes kendi logu | `docs/ai-log/` |
 | 6 | Uçtan uca çalışan sistem | **Ferruh** (entegrasyon) | Herkes | Kod |
@@ -227,7 +227,7 @@ surplusloop/
 │           ├── agreement/, commission/                     [Furkan]
 │           └── dashboard/, home/                           [Yusuf]
 └── docs/
-    ├── requirements/ (SRS.md, stakeholder-findings.md)     [Yusuf]
+    ├── requirements/ (SRS.md)                                 [Yusuf]
     │   └── modules/<isim>.md                               [herkes kendi]
     ├── design/ (design-document.md, architecture.md)       [Ferruh]
     │   ├── concurrency.md                                  [Emircan]
@@ -237,7 +237,7 @@ surplusloop/
     ├── test-report/<isim>.md                               [herkes kendi]
     ├── ai-log/<isim>.md, ai-log/screenshots/<isim>/        [herkes kendi]
     ├── ai-log/AI-USE-LOG.md                                [Yusuf]
-    ├── industry-visit/, presentation/                      [Yusuf]
+    ├── presentation/                                      [Yusuf]
     └── PLAN.md                                             [bu dosya — Ferruh]
 ```
 
@@ -628,9 +628,9 @@ git checkout -b feature/<isim>/<konu>
 git fetch origin && git rebase origin/develop
 cd backend && ./mvnw verify && cd ../frontend && npm run lint && npm run build
 git push -u origin feature/<isim>/<konu>
-# PR → develop, şablonu doldur, 1 onay + CI yeşil → "Create a merge commit"
+# PR → develop, şablonu doldur, CI yeşil → "Create a merge commit" (onay gerekmez; PR sahibi kendisi merge eder)
 ```
-- PR < 400 satır ideal, en geç 2 günde bir push. Kendi PR'ını kendin merge etme.
+- PR < 400 satır ideal, en geç 2 günde bir push. PR'ını CI yeşil olunca kendin merge edersin.
 
 ### 11.3 Reviewer eşleşmesi
 | PR sahibi | Reviewer | Neden |
@@ -767,9 +767,6 @@ GitHub Projects Kanban (`Backlog → To Do → In Progress → Review → Done`)
 
 #### A) 1. hafta — Gereksinim çalışması (kodla paralel)
 - [ ] 1. gün: Hocaya (Mustafa hoca) endüstri ziyareti planını ve gerekirse alternatifi sor.
-- [ ] Bölüm 17 planı: **en az 1 ziyaret** (demir deposu/tedarikçi veya şantiye) + **en az 3 görüşme/anket**. Herkese 1 görüşme dağıt.
-- [ ] İzin formu (Bölüm 17.3), anket (Google Forms — sorular Bölüm 17.2).
-- [ ] `docs/requirements/stakeholder-findings.md` (bulgu → gereksinim eşleme tablosu).
 - [ ] `docs/requirements/SRS.md` v1 (Bölüm 16'dan başlat, `modules/*.md` dosyalarına link).
 - [ ] `docs/uml/yusuf-usecase-overall.puml` (Bölüm 16.3).
 - [ ] `docs/ai-log/README.md` (format, Bölüm 18) → 1. gün herkese duyur.
@@ -803,7 +800,6 @@ GitHub Projects Kanban (`Backlog → To Do → In Progress → Review → Done`)
 #### E) Dokümanlar (editör)
 - [ ] `docs/test-report.md` (Bölüm 19.3): herkesin `test-report/<isim>.md` tabloları, JaCoCo ekran görüntüsü, concurrency test çıktısı, bulunan hatalar.
 - [ ] `docs/ai-log/AI-USE-LOG.md`: birleşik tablo + **LLM faydaları ve sınırlamaları** (halüsinasyon, yanlış kod, güvenlik, önyargı, aşırı bağımlılık — her biri için projeden gerçek örnek iste).
-- [ ] `docs/industry-visit/summary.md` + `evidence/`.
 - [ ] `docs/presentation/` slaytlar + demo scripti + soru-cevap listesi + **yedek demo videosu**.
 - [ ] `docs/uml/yusuf-seq-dashboard.puml`, `docs/requirements/modules/yusuf.md`.
 
@@ -866,7 +862,7 @@ GitHub Projects Kanban (`Backlog → To Do → In Progress → Review → Done`)
 #### F) Doküman / UML
 - [ ] `docs/uml/polat-class-search-notification.puml`, `polat-seq-listing-match.puml`.
 - [ ] `docs/design/patterns/observer.md`, `specification.md`, `factory.md`.
-- [ ] `docs/requirements/modules/polat.md`. Ziyarette alıcı soruları (Bölüm 17.2).
+- [ ] `docs/requirements/modules/polat.md`.
 
 #### G) Sunum: arama + karşılaştırma, kayıtlı arama → otomatik bildirim (canlı), Observer/Specification/Factory.
 
@@ -1031,7 +1027,6 @@ GitHub Projects Kanban (`Backlog → To Do → In Progress → Review → Done`)
 - [ ] `docs/test-report/<isim>.md` (Bölüm 19.3 formatı).
 - [ ] `docs/ai-log/<isim>.md` + ekran görüntüleri — AI'ı kullandığın gün yaz.
 - [ ] **AI kuralı (hoca):** AI sadece küçük parçaları yazmak/düzeltmek için; kodun çoğu sizin; her satırı açıklayabilmelisiniz; kişisel/gizli veri AI'a girilmez.
-- [ ] 1 paydaş görüşmesi/anket → Yusuf'a.
 - [ ] Code review (Bölüm 11.3), 24 saat içinde, en az 1 anlamlı yorum.
 - [ ] **Stub silme:** Kendi arayüzünün gerçek implementasyonunu merge ettiğin PR'da stub'ı sil ve gruba haber ver.
 - [ ] **Çapraz anlatım** (final öncesi): herkes başkasının modülünü 3 dk anlatır — Ferruh→Emircan, Seyyidziya→Furkan, Polat→Ferruh, Emircan→Yusuf, Furkan→Polat, Yusuf→Seyyidziya.
@@ -1190,29 +1185,7 @@ cd backend
 
 ## 17. Endüstri Ziyareti / Paydaş Görüşmesi
 
-### 17.1 Kimlerle
-| Paydaş | Sorumlu |
-|---|---|
-| İnşaat demiri tedarikçisi / demir deposu (ziyaret) | Yusuf + Polat |
-| Müteahhit / şantiye şefi | Seyyidziya, Emircan |
-| İnşaat firması satınalmacısı | Furkan |
-| Küçük ölçekli usta / alıcı | Ferruh |
-
-Ziyaret mümkün değilse Yusuf 1. gün hocaya alternatif sorar (çevrimiçi görüşme + anket).
-
-### 17.2 Sorular (15–20 dk)
-**Satıcı tarafı (Yusuf):** 1) Proje sonunda ne kadar, hangi çapta, hangi durumda fazla demir kalıyor? 2) Şu an nasıl değerlendiriyorsunuz? 3) Bir alıcıya söz verip başkasına sattığınız oldu mu? 4) İlanda alıcının mutlaka görmesi gerekenler? 5) Rezervasyonu ne kadar tutarsınız? 6) Teslimat kimde, hangi belgeyle? 7) Makul komisyon modeli?
-**Alıcı tarafı (Polat):** 8) Hangi kriterlere göre ararsınız, en önemlisi? 9) Uygunluğa nasıl karar verirsiniz? 10) Uygun ilanda haberdar olmak ister misiniz, hangi kanaldan? 11) Anlaşma sonrası neyin kayıt altında olmasını istersiniz? 12) Fazla malzemede yaşadığınız sorunlar?
-**Kapanış:** 13) Böyle bir platformu kullanır mıydınız? Ne ikna eder / vazgeçirir?
-
-### 17.3 İzin ve etik
-Amaç anlatılır; kayıt/fotoğraf yalnızca izinle; isimler dokümanda anonim ("Tedarikçi A"); yüz/plaka/tabela izinsiz çekilmez; kişisel veriler AI'a girilmez; mümkünse kısa yazılı izin formu.
-
-### 17.4 Çıktı tablosu
-| # | Paydaş | Yöntem | Tarih | Bulgu | Etkilenen gereksinim |
-|---|---|---|---|---|---|
-| 1 | Tedarikçi A | Ziyaret | | "Aynı demiri iki müşteriye söz verdik" | FR-RSV-01, FR-RSV-02 |
-| 2 | Müteahhit B | Telefon | | "Sertifikasız demir alamayız" | FR-LST-01, FR-SRC-01 |
+Yusuf yürüttü; bulgular SRS bölüm 2'de.
 
 ---
 
@@ -1326,7 +1299,7 @@ Herkes: kendi kodunu IDE'de açıp her satırı açıklayabilmeli; `git log --au
 - [ ] Unit + integration testler (mutlu yol + en az 1 hata senaryosu) yeşil.
 - [ ] Sunucu tarafı validasyon + yetki/sahiplik kontrolü var.
 - [ ] Frontend'de yükleniyor/hata/boş durumları var.
-- [ ] PR şablonu dolu, 1 onay, CI yeşil, `develop`'a merge.
+- [ ] PR şablonu dolu, CI yeşil, `develop`'a merge (onay gerekmez).
 - [ ] AI kullanıldıysa loglandı.
 - [ ] İlgili doküman/UML güncel.
 - [ ] Gerçek implementasyon geldiyse stub silindi.
