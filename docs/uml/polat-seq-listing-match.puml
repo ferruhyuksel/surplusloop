@@ -1,0 +1,40 @@
+@startuml polat-seq-listing-match
+title SurplusLoop — İlan Yayınlanınca Kayıtlı Arama Eşleşmesi ve Bildirim (Polat)
+
+actor "Satıcı" as Seller
+participant "ListingServiceImpl\n(Seyyidziya)" as Listing
+participant "Spring Event Bus" as Bus
+participant "ListingMatchListener\n(@Async, AFTER_COMMIT)" as Match
+participant "SavedSearchRepository" as Saved
+participant "ListingQueryService /\nStockService (kontrat)" as Contracts
+participant "SearchCriteriaMatcher" as Matcher
+participant "NotificationServiceImpl" as Notif
+participant "NotificationChannelFactory" as Factory
+database "PostgreSQL" as DB
+actor "Alıcı (eşleşen)" as Buyer
+
+Seller -> Listing : publish(listingId)
+Listing -> DB : UPDATE listings SET lifecycle=PUBLISHED
+Listing -> Bus : publishEvent(ListingPublishedEvent)
+note right : işlem COMMIT edilince dinleyici çalışır;\nrollback olursa hiç çalışmaz
+Bus -> Match : onListingPublished(event)
+activate Match
+Match -> Contracts : getSummary(listingId), get(listingId)
+Match -> Saved : findByActiveTrue()
+loop her aktif kayıtlı arama
+  alt ilan sahibi veya aynı kullanıcıya zaten gönderildi
+    Match -> Match : atla
+  else
+    Match -> Matcher : matches(criteria, listing, stock)
+    alt eşleşiyor ve alıcı aktif
+      Match -> Notif : notify(buyerId, LISTING_MATCH, ..., refKey="MATCH:{listing}:{buyer}")
+      Notif -> DB : refKey var mı? (tekrar kontrolü)
+      Notif -> Factory : channelsFor(LISTING_MATCH)
+      Factory --> Notif : [InApp, (Email)]
+      Notif -> DB : INSERT INTO notifications
+    end
+  end
+end
+deactivate Match
+Buyer -> DB : GET /api/notifications (zil, 30 sn polling)
+@enduml

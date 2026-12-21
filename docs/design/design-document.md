@@ -61,7 +61,11 @@ Stok (`stock/`) ve Rezervasyon (`reservation/`) modülleri; bir ilandaki toplam,
 **SOLID Örneği (SRP & ISP & DIP):** Stok miktarı ve kilit sorumluluğu (`ListingStock`, `StockServiceImpl`) ilan içeriğinden (`listing/`) ayrılmış; iş kuralları (`ReservationRules`), durum geçişleri (`Reservation`) ve süre dolma (`ReservationExpiryService`) ayrı sınıflarda toplanmıştır (SRP). Dış modüller iç entity'leri görmez: `listing` ve `agreement` yalnızca `StockService` ve `ReservationLifecycleService` kontratlarına bağlıdır; `StockServiceStub` ve `ReservationLifecycleServiceStub` gerçek implementasyonlarla değiştirildiğinde çağıran hiçbir modülde değişiklik gerekmemiştir (ISP, DIP).
 
 ### 3.4 Search & Notification — Polat
-TODO(Polat)
+Arama (`search/`) alıcının müsait ilanları çap, sınıf, durum, boy, şehir, miktar, fiyat ve sertifika ölçütleriyle bulmasını, 3 ilana kadar karşılaştırmasını ve ölçütlerini kaydetmesini sağlar. Arama, Seyyidziya'nın entity'sine dokunmadan kendi veritabanı görünümü (`v_listing_search`: ilan + stok + şirket) üzerinden `@Immutable` bir satır entity'siyle çalışır. Bildirim modülü (`notification/`) diğer tüm modüllerin event'lerini dinleyip doğru alıcıya Türkçe bildirim üretir; ilan yayınlanınca kayıtlı aramalarla eşleşenlere `LISTING_MATCH` gönderir.
+
+**Tasarım Desenleri:** *Specification* (`ListingSearchSpecifications`: ölçütler birleştirilebilir parçalar, `isSearchable()` her aramada zorunlu), *Observer* (`NotificationEventListener`, `ListingMatchListener`: `@TransactionalEventListener(AFTER_COMMIT)`, yayıncı modül bildirimi bilmez) ve *Factory* (`NotificationChannelFactory`: türe göre uygulama içi / e-posta kanalı). Ayrıntı: `patterns/specification.md`, `observer.md`, `factory.md`. Eşleşme kuralı SQL ve bellekte aynı sınıftan (`ListingSearchCriteria`) geldiği için tek kaynaktır; `SearchRulesConsistencyIT` bunu doğrular.
+
+**SOLID Örneği (OCP & DIP):** Yeni bir bildirim kanalı eklemek yeni bir `NotificationChannel` sınıfı ve factory'de bir satırdır; `NotificationServiceImpl` değişmez (Open/Closed). `search` modülü bildirim üretmek için `notification` paketini değil `contracts.notification.NotificationPublisher` arayüzünü kullanır; iki Polat modülü de yalnızca `contracts/` üzerinden diğer modüllere bağlıdır (Dependency Inversion).
 
 ### 3.5 Agreement & Commission — Furkan
 TODO(Furkan)
@@ -151,4 +155,5 @@ Entity'ler API'den dönmez (DTO record'ları).
 - Dosyalar yerel diskte; üretimde nesne depolama (S3 vb.) ve virüs taraması gerekir.
 - E-posta doğrulama ve şifre sıfırlama kapsam dışı.
 - **Stok & Rezervasyon (Emircan):** Süre dolma zamanlayıcısı tek instance'lı `@Scheduled` ile çalışır (çoklu instance'da ShedLock/dağıtık kilit eklenmelidir); 60 sn aralıkla çalıştığı için görsel bitiş ile DB durum güncellemesi arasında kısa gecikme olabilir (ancak `accept` ve `markConverted` anlık `expiresAt` kontrolü yaptığı için süresi dolmuş rezervasyon üzerinde işlem yapılamaz).
+- **Arama & Bildirim (Polat):** Bildirimler 30 sn'lik polling ile gelir (WebSocket/SSE yok). Eşleşme dinleyicisi her yayında tüm aktif kayıtlı aramaları tarar (O(n)); çok sayıda kayıtlı aramada kalıcı bir kuyruk/indeksleme gerekir. E-posta kanalı varsayılan kapalıdır (`surplusloop.notification.email-enabled`). Kayıtlı arama tek çap ve tek malzeme durumu destekler. Şehir/ilçe karşılaştırması Türkçe kurallarla yapılır (SQL'de `lower(translate(col,'İI','iı'))`, Java'da `toLowerCase(tr)`; `SearchRulesConsistencyIT` iki tarafın aynı sonucu verdiğini doğrular). Bu nedenle İngilizce klavyeyle yazılan "IZMIR" "ızmır" olur ve İzmir ile eşleşmez; Ç/Ş/Ğ/Ö/Ü'nün küçültülmesi veritabanı dil ayarına bağlıdır (Docker PostgreSQL: `en_US.utf8`). Kalıcı çözüm şehir için sabit bir il listesidir.
 - TODO(diğerleri): kendi modülünüzün sınırlamaları.

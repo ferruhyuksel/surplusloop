@@ -1,11 +1,10 @@
 // features/home/api.ts — sahibi Yusuf
-// Bu modülün TÜM API çağrıları burada (Bölüm 11.7). Örnek:
-//
-// import { apiClient } from '../../shared/api/client';
-// import { USE_MOCKS, mockResponse } from '../../shared/api/mockMode';
-//
-// export async function getSomething(id: number) {
-//   if (USE_MOCKS) return mockResponse(MOCK_SOMETHING);
-//   return (await apiClient.get(`/something/${id}`)).data;
-// }
-export {};
+import { apiClient } from '../../shared/api/client';
+import { USE_MOCKS, mockResponse } from '../../shared/api/mockMode';
+import type { ListingSummary } from '../../shared/contracts';
+import { mockLatestListings } from './mocks';
+
+export async function getLatestListings(limit = 8): Promise<ListingSummary[]> {
+  if (USE_MOCKS) return mockResponse(mockLatestListings.slice(0, limit));
+  return (await apiClient.get<ListingSummary[]>('/listings/latest', { params: { limit } })).data;
+}

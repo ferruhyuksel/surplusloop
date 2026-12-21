@@ -1,0 +1,83 @@
+@startuml
+title SurplusLoop — Genel Use-Case Diyagramı
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Satıcı" as S
+actor "Alıcı" as B
+actor "Admin" as A
+actor "Sistem\n(zamanlayıcı)" as SYS
+
+rectangle SurplusLoop {
+  usecase "Kayıt / Giriş" as UC_AUTH
+  usecase "İlan oluştur" as UC_LST
+  usecase "Foto/belge ekle" as UC_DOC
+  usecase "Yayınla" as UC_PUB
+  usecase "İlanı düzenle" as UC_EDIT
+  usecase "İlanı geri çek" as UC_WD
+  usecase "Rezervasyon kabul/ret" as UC_ACC
+  usecase "Anlaşma öner" as UC_PROP
+  usecase "Teslimat planla" as UC_SCH
+  usecase "Teslimatı kaydet" as UC_DEL
+  usecase "İşlemi iptal et" as UC_CANC
+  usecase "Panoyu gör" as UC_DASH
+
+  usecase "Ara / filtrele" as UC_SRCH
+  usecase "Karşılaştır" as UC_CMP
+  usecase "Aramayı kaydet" as UC_SAVE
+  usecase "Rezerve et" as UC_RSV
+  usecase "Müsait miktarı doğrula" as UC_AVAIL
+  usecase "Rezervasyon iptal" as UC_RCANC
+  usecase "Anlaşmayı onayla" as UC_CONF
+  usecase "Komisyon hesapla" as UC_COM
+  usecase "Teslim aldım (tamamla)" as UC_COMPL
+  usecase "Bildirimleri gör" as UC_NTF
+
+  usecase "Kullanıcı askıya al" as UC_SUSP
+  usecase "Komisyon ayarla" as UC_CFG
+  usecase "Platform panosu" as UC_ADASH
+  usecase "CSV indir" as UC_CSV
+
+  usecase "Süresi dolanları düşür" as UC_EXP
+  usecase "Eşleşme bildirimi gönder" as UC_MATCH
+}
+
+S --> UC_AUTH
+S --> UC_LST
+S --> UC_DOC
+S --> UC_PUB
+S --> UC_EDIT
+S --> UC_WD
+S --> UC_ACC
+S --> UC_PROP
+S --> UC_SCH
+S --> UC_DEL
+S --> UC_CANC
+S --> UC_DASH
+
+B --> UC_AUTH
+B --> UC_SRCH
+B --> UC_CMP
+B --> UC_SAVE
+B --> UC_RSV
+B --> UC_RCANC
+B --> UC_CONF
+B --> UC_COMPL
+B --> UC_NTF
+B --> UC_DASH
+
+A --> UC_SUSP
+A --> UC_CFG
+A --> UC_ADASH
+A --> UC_CSV
+
+SYS --> UC_EXP
+SYS --> UC_MATCH
+
+UC_LST ..> UC_DOC : <<include>>
+UC_PUB ..> UC_LST : <<include>>
+UC_RSV ..> UC_AVAIL : <<include>>
+UC_CONF ..> UC_COM : <<include>>
+UC_SAVE ..> UC_SRCH : <<extend>>
+UC_CMP ..> UC_SRCH : <<extend>>
+@enduml

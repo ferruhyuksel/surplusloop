@@ -181,7 +181,7 @@ PR'da stub'ı **silin** (iki bean olursa uygulama açılmaz — bilinçli uyarı
 
 ## Git akışı
 `main` ve `develop` korumalıdır. Branch: `feature/<isim>/<konu>`. Commit: `<tip>(<modül>): <açıklama>`.
-PR → `develop`, şablonu doldurun, 1 onay + CI yeşil. Ayrıntılar Bölüm 11.
+PR → `develop`, şablonu doldurun, CI yeşil olunca PR sahibi kendisi merge eder (onay gerekmez). Ayrıntılar Bölüm 11.
 
 ## Ekip
 | Kişi | GitHub | Modül |

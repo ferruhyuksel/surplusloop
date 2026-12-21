@@ -71,3 +71,15 @@
 - **Sorun/sınırlama:** CI seed'leri çalıştırmadığı için bu hata CI'da görünmüyordu; doğrulama manuel. Frontend'de tarayıcıyla bakılmadı (backend uçları doğrulandı).
 - **Ekran görüntüsü:** *(proje sonunda eklenecek)*
 - **Kod konumu:** `fix/seyyidziya/seed-photo-path` dalı
+
+## AI-ferruh-07
+- **Tarih:** 2026-12-21
+- **Araç / Model:** Claude Code (CLI) — Claude Opus 5.5
+- **Amaç:** Branch protection'da onay şartı kaldırıldıktan sonra dokümanlardaki eski "1 onay" kuralını yenisiyle değiştirmek; repoya eklenmeyecek paydaş/ziyaret dosyalarını kaldırmak (SRS bölüm 2 korunuyor, Yusuf dolduracak).
+- **Prompt:** "eski kuralı düzelt, paydaş görüşmesi kısmını yok et … srs ye ekleyecek ama paydaş görüşmesini yusuf onu silme"
+- **Yanıt özeti:** `PLAN.md` (11.2 akış, DoD), `README.md`, `docs/setup/kurulum.md`: "CI yeşil olunca PR sahibi kendisi merge eder, onay gerekmez". `stakeholder-findings.md` ve `industry-visit/` silindi; PLAN'daki ilgili maddeler ve `modules/polat.md` görüşme bölümü kaldırıldı; SRS bölüm 2'deki silinen dosya bağlantısı çıkarıldı.
+- **Kullanım:** Yalnızca doküman; kod değişmedi.
+- **Doğrulama:** `grep` ile "1 onay", `stakeholder-findings`, `industry-visit` referansı kalmadığı kontrol edildi.
+- **Sorun/sınırlama:** İlk denemede SRS bölüm 2 ve sunumdaki paydaş maddeleri de silinmişti; kullanıcı düzeltti, geri alındı.
+- **Ekran görüntüsü:** *(proje sonunda eklenecek)*
+- **Kod konumu:** `docs/ferruh/kural-ve-paydas-temizlik` dalı
