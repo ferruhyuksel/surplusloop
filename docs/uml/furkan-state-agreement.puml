@@ -1,0 +1,19 @@
+@startuml
+title Satis Anlasmasi Durum Makinesi (AgreementStatus)
+
+[*] --> PROPOSED : propose() [Satici]
+
+PROPOSED --> AGREED : confirm() [Alici]\n(markConverted + komisyon snapshot)
+PROPOSED --> CANCELLED : cancel() [Taraflar]\n(rezervasyon ACCEPTED kalir)
+
+AGREED --> DELIVERY_SCHEDULED : scheduleDelivery() [Satici]
+AGREED --> CANCELLED : cancel() [Taraflar]\n(revertSale + komisyon VOIDED)
+
+DELIVERY_SCHEDULED --> DELIVERED : recordDelivery() [Satici + kanit]
+DELIVERY_SCHEDULED --> CANCELLED : cancel() [Taraflar]\n(revertSale + komisyon VOIDED)
+
+DELIVERED --> COMPLETED : complete() [Alici]\n(komisyon FINAL)
+
+COMPLETED --> [*]
+CANCELLED --> [*]
+@enduml

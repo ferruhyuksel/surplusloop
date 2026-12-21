@@ -1,3 +1,34 @@
-// features/agreement/mocks.ts — sahibi Furkan
-// VITE_USE_MOCKS=true iken api.ts'in döndüreceği sahte veriler. Ek D ID'lerini kullan (Ek E.3).
-export {};
+import type { AgreementResponse } from './types';
+
+export const MOCK_AGREEMENTS: AgreementResponse[] = [
+  {
+    id: 3001,
+    reservationId: 2003,
+    listingId: 1008,
+    listingTitle: 'Ø16 B420C',
+    sellerId: 3,
+    sellerName: 'Mehmet Ege',
+    sellerCompanyName: 'Ege Demir Ticaret',
+    buyerId: 4,
+    buyerName: 'Ayşe Kaya',
+    buyerCompanyName: 'Kaya Yapı',
+    quantityTon: 4,
+    unitPriceTry: 20500,
+    totalAmountTry: 82000,
+    deliveryMethod: 'SELLER_DELIVERS',
+    deliveryAddress: 'Bornova Şantiyesi, İzmir',
+    plannedDeliveryDate: '2026-12-17',
+    terms: 'Kantar fişi ile teslim',
+    status: 'COMPLETED',
+    commissionStrategy: 'PERCENTAGE',
+    commissionParamsSnapshot: '{"rate":0.03}',
+    commissionAmountTry: 2460,
+    commissionStatus: 'FINAL',
+    cancelReason: null,
+    agreedAt: new Date().toISOString(),
+    completedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+    delivery: null,
+    allowedActions: [],
+  },
+];
