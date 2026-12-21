@@ -17,7 +17,7 @@ Kapsam içi: kayıt/giriş, ilan, stok ve rezervasyon (eşzamanlılık güvenli)
 | Komisyon snapshot | Anlaşma anındaki komisyon kuralının işlemle saklanması |
 
 ## 2. Paydaşlar ve gereksinim toplama
-Paydaş görüşmeleri ve endüstri ziyareti planı: `docs/requirements/stakeholder-findings.md`, `docs/industry-visit/`. Bulgu → gereksinim eşlemesi görüşmeler tamamlandıkça bu bölüme işlenir.
+Paydaş görüşmesi bulguları ve bulgu → gereksinim eşlemesi bu bölüme işlenir.
 
 | Bulgu | Etkilenen gereksinim | Durum |
 |---|---|---|

@@ -179,7 +179,7 @@ GitHub'da **develop'a** PR açın, şablonu doldurun, reviewer'ınızı ekleyin:
 | Emircan | Seyyidziya |
 | Seyyidziya | Emircan |
 
-1 onay + CI yeşil olunca birleşir. **Kendi PR'ınızı kendiniz birleştirmeyin.** PR'lar küçük olsun (< 400 satır).
+CI yeşil olunca birleşir; onay gerekmez, **PR'ı açan kişi kendisi birleştirir.** PR'lar küçük olsun (< 400 satır).
 
 ### Integration testi yazmak
 ```java

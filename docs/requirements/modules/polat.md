@@ -26,6 +26,3 @@ Rezervasyon (oluşturma, kabul, ret, iptal, süre dolma), anlaşma (öneri, onay
 - NFR-MAINT-01: yeni kanal = yeni sınıf (Factory); yeni ölçüt = yeni Specification.
 - NFR-SEC-02: tüm uçlarda sunucu tarafı doğrulama; sahiplik kontrolü serviste.
 - NFR-PERF-01: arama bir veritabanı görünümü + indeksli kolonlar üzerinden tek sorguyla yapılır (1.000 ilanla ölçüm test raporunda planlı).
-
-## Paydaş görüşmesi soruları (alıcı tarafı, Bölüm 17.2: 8–12)
-Hangi kriterle ararsınız, uygunluğa nasıl karar verirsiniz, uygun ilanda hangi kanaldan haberdar olmak istersiniz — yanıtlar `stakeholder-findings.md` tablosuna işlenecek.
