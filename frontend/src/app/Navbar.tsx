@@ -16,11 +16,16 @@ export function Navbar() {
   });
 
   return (
-    <AppBar position="sticky" elevation={1}>
+    <AppBar position="sticky" color="inherit" elevation={0} sx={{ bgcolor: 'rgba(255,255,255,.92)', backdropFilter: 'blur(8px)', borderBottom: 1, borderColor: 'divider', color: 'text.primary' }}>
       <Toolbar sx={{ gap: 2, flexWrap: 'wrap', py: 1 }}>
-        <Typography variant="h6" component={RouterLink} to="/" sx={{ color: 'inherit', textDecoration: 'none', fontWeight: 700 }}>
-          SurplusLoop
-        </Typography>
+        <Box component={RouterLink} to="/" sx={{ display: 'flex', alignItems: 'center', gap: 1, textDecoration: 'none', color: 'inherit' }} aria-label="SurplusLoop ana sayfa">
+          <Box aria-hidden sx={{ width: 32, height: 32, borderRadius: 2, bgcolor: 'primary.main', display: 'grid', placeItems: 'center' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"><path d="M5 8h14M5 12h14M5 16h14" /></svg>
+          </Box>
+          <Typography component="span" sx={{ fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: 800, fontSize: 20, letterSpacing: '-0.02em' }}>
+            SurplusLoop
+          </Typography>
+        </Box>
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', flexGrow: 1 }}>
           {visibleItems.map((item) => (
             <Button key={item.path} color="inherit" component={RouterLink} to={item.path} size="small">
@@ -49,7 +54,7 @@ export function Navbar() {
         ) : (
           <>
             <Button color="inherit" component={RouterLink} to="/login" size="small">Giriş</Button>
-            <Button color="inherit" component={RouterLink} to="/register" size="small" variant="outlined">Kayıt ol</Button>
+            <Button component={RouterLink} to="/register" size="small" variant="contained">Kayıt ol</Button>
           </>
         )}
       </Toolbar>
