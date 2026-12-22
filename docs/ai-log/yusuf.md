@@ -57,7 +57,7 @@
 - **Prompt:** Ferruh'un `yusuf-kalan-gorevler.md` dosyası eklenerek "bitir kanka şu ödevi".
 - **Yanıt özeti:** Gerçek uç yolları ve DTO'lar controller kodundan okundu; `E2eSupport`'a öner/onayla/teslim/bildirim yardımcıları eklendi; 1 tam akış + 4 hata testi yazıldı.
 - **Kullanım:** Tüm test kodu AI üretimi; Yusuf inceleyip commit eder.
-- **Doğrulama:** `./mvnw verify` → 157 test, 0 hata, 0 atlanan; JaCoCo %89,4.
+- **Doğrulama:** `./mvnw verify` → 327 test, 0 hata, 0 atlanan; JaCoCo %89,4.
 - **Sorun/sınırlama:** AI, TC-E2E-07b'yi ilk yazdığında tüm stokla kurdu ve gerçek bir hata çıkardı (satılan ilan iptalden sonra `CLOSED` kalıyor). Hata gizlenmedi: test kısmi miktarla yazıldı, bulgu test raporuna (#4) eklendi.
 - **Ekran görüntüsü:** *(alınamadı: konuşma ekran görüntüsü o gün kaydedilmedi; kayıt metni konuşma geçmişinden yazıldı. Ekran görüntülü kayıt: AI-yusuf-06)*
 - **Kod konumu:** `backend/src/test/java/com/surplusloop/e2e/`

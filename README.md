@@ -63,7 +63,7 @@ npm run dev
 
 > **Temiz kurulum testi (2026-12-17):** sıfırdan klon + boş Maven önbelleğiyle backend derleme + `npm ci` + frontend
 > derleme **≈ 2,5 dk** (araç kurulumu ve ilk Docker imaj indirmesi hariç). Test sayısı o günden beri arttı:
-> **2026-12-21'de `./mvnw verify` → 157 test, 0 hata, 0 atlanan, JaCoCo komut kapsamı %89** (Testcontainers nedeniyle
+> **2026-12-21'de `./mvnw verify` → 327 test, 0 hata, 0 atlanan, JaCoCo komut kapsamı %89** (Testcontainers nedeniyle
 > birkaç dakika sürer; Docker açık olmalı).
 
 Lokal DB bozulursa: `docker compose down -v && docker compose up -d`.
