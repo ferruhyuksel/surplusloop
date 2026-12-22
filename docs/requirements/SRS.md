@@ -1,6 +1,6 @@
 # SurplusLoop — Yazılım Gereksinim Spesifikasyonu (SRS) v1
 
-Sürüm: 1.0 taslak · Tarih: 2026-12-21 · Editör: Yusuf · Kaynak: `docs/PLAN.md` Bölüm 2, 7, 16
+Sürüm: 1.0 · Tarih: 2026-12-21 · Editör: Yusuf · Kaynak: `docs/PLAN.md` Bölüm 2, 7, 16
 
 ## 1. Giriş
 ### 1.1 Amaç

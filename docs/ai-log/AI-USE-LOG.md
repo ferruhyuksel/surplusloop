@@ -13,7 +13,7 @@ Kaynak kayıtlar: `ferruh.md`, `seyyidziya.md`, `emircan.md`, `polat.md`, `furka
 | AI-emircan-01..03 | Emircan | 2026-12-17 | Antigravity — Gemini | stock/reservation backend, testler, frontend | Çoğunlukla AI | 28 test, eşzamanlılık testi |
 | AI-polat-01..06 | Polat | 2026-12-18 | Claude (claude.ai) — Opus 5.5 | proje inceleme, kurulum, desen öğrenme, modül kod incelemesi, 2 hata düzeltmesi | İnceleme + küçük düzeltme | lokal `./mvnw verify`, TC-SRC-34..36 |
 | AI-furkan-01..05 | Furkan | 2026-12-20 | Gemini | sorumluluk analizi, entegrasyon planı, ortam kurulumu, commission/agreement backend + hata ayıklama, frontend ve doküman | Taslak + hata ayıklama | `./mvnw verify` 85/85, lint/build, CI yeşil |
-| AI-yusuf-01..06 | Yusuf | 2026-12-21..22 | Claude Code — Sonnet 5.5 | dashboard, frontend, E2E/güvenlik, dokümanlar | Çoğunlukla AI | 157 test yeşil (verify), tsc/eslint |
+| AI-yusuf-01..06 | Yusuf | 2026-12-21..22 | Claude Code — Sonnet 5.5 | dashboard, frontend, E2E/güvenlik, dokümanlar | Çoğunlukla AI | 327 test yeşil (verify), tsc/eslint |
 
 ## 2. Faydalar
 - Sözleşme tabanlı iskelet (Ek A–E) hızla koda dönüştü; 6 kişilik ekip ilk günlerde bağımsız ilerledi.
