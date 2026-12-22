@@ -17,11 +17,39 @@ Kapsam içi: kayıt/giriş, ilan, stok ve rezervasyon (eşzamanlılık güvenli)
 | Komisyon snapshot | Anlaşma anındaki komisyon kuralının işlemle saklanması |
 
 ## 2. Paydaşlar ve gereksinim toplama
-Paydaş görüşmesi bulguları ve bulgu → gereksinim eşlemesi bu bölüme işlenir.
+**Yöntem:** Paydaşlarla yazılı (WhatsApp) görüşme; hocanın onayıyla ziyaret yerine mesajlaşma kabul edildi. Görüşmeler anonimdir, kimlik ve firma bilgisi kaydedilmez.
 
+| Kod | Paydaş | Rol | Yöntem | Tarih | Durum |
+|---|---|---|---|---|---|
+| P-A | Müteahhit firma yetkilisi (Kocaeli) | Hem satıcı hem alıcı | WhatsApp, 8 soru | 2026-12-22 | Tamamlandı |
+| P-B | *(görüşme yapılacak)* | | | | ☐ |
+| P-C | *(görüşme yapılacak)* | | | | ☐ |
+
+> Hedef en az 3 görüşme; şu an 1 tamamlandı. Aşağıdaki bulgular yalnız P-A'ya aittir, diğer görüşmelerle teyit edilecek.
+
+### P-A bulguları (kendi sözleriyle özet)
+1. Artan demiri önce kendi başka şantiyesine kaydırır, sonra tanıdık demirci/müteahhit/hurdacıya sorar. Satış ve alım **telefon trafiği ve kapalı WhatsApp grupları** üzerinden yürür; ilan sitelerine nadiren bakılır.
+2. En büyük sorunlar: **nakliye/vinç maliyeti** (3–5 ton için ayrıca vinç ve kamyon), **zaman** (şantiye teslimi yaklaşınca demir ayak bağı olur) ve **ödeme güveni** (yükleyip ödemeyi beklemek).
+3. Kalite kontrolü: fotoğraf yalnız fikir verir. Bakılanlar: tam boy mu parça mı, çap ve nervür, pas (hafif yüzey pası sorun değil, kabuk atan pas sorun), sertifika/irsaliye (yapı denetimli işte zorunlu), miktar **kantar fişiyle**.
+4. Tipik miktar 2–10 ton; parça parça satış istenmez, **tek kalemde** satış tercih edilir.
+5. Fiyat piyasa/fabrika ton fiyatının tam boy ve sıfır ayarında %10–15 altı; parça veya paslı ise hurda ile sıfır fiyat arası. **%2–3 komisyon**, platform alıcıyı bulup ödemeyi kantar fişi onayında garanti ederse ve nakliyeyi çözerse kabul; yalnız ilan sitesi gibi çalışırsa taraflar telefonu alıp dışarıda anlaşır.
+6. Olmazsa olmazlar: **konum bazlı filtreleme**, net sınıflandırma (boy, çap, pas, irsaliye/sertifika, şantiyede vinç/forklift var mı), **güvenli ödeme (havuz hesabı)**.
+7. Yaşanan sorunlar: (a) ~4 ton demir telefonla anlaşılan kişiye verildi, kantar fişinden sonra ödeme 3 hafta sürüncemede kaldı, kur ve fiyat değişince zarar edildi; (b) alıcı "3 ton 12'lik" diye geldi, yarısı 14'lük ve paslı çıktı, araç boş döndü, nakliye maliyeti satıcıda kaldı.
+
+### Bulgu → gereksinim eşlemesi
 | Bulgu | Etkilenen gereksinim | Durum |
 |---|---|---|
-| *(görüşmelerden sonra doldurulacak)* | | ☐ |
+| 3, 6: boy tipi, çap, pas durumu, sertifika net sınıflandırılmalı | FR-LST-01, FR-LST-02 (`length_type`, `material_condition`, `has_mill_certificate`) | ✔ Mevcut |
+| 6: konum bazlı filtreleme | FR-SRC-01 (şehir filtresi) | ✔ Mevcut |
+| 4: tek kalemde satış, küçük miktarla uğraşılmaz | FR-RSV-01 (min sipariş) | ✔ Mevcut; satıcı min siparişi toplam miktara eşitleyebilir |
+| 7a, 7b: sözlü anlaşma yerine kayıtlı süreç, teslimat sonrası onay | FR-AGR-01..03, FR-AUD-01 | ✔ Mevcut |
+| 3: miktarın kantar fişiyle kanıtı | FR-AGR-02 (teslimat kanıtı yükleme) | ◐ Kanıt yükleme var, "kantar fişi" türü ayrıca etiketlenmiyor |
+| 6: şantiyede vinç/forklift var mı | FR-LST-01 | ✘ Yeni; ilan alanı yok, ileri sürüm |
+| 2, 6: ödeme güveni (havuz hesabı) | — | ✘ Kapsam dışı (ödeme entegrasyonu yok); ileri sürüm önerisi |
+| 5: komisyon yalnız değer katarsa kabul; platform dışına kaçma riski | FR-COM-01 | ◐ Komisyon var; kaçma riski sınırlama olarak kayıtlı |
+| 2: nakliye/vinç maliyeti | FR-AGR-02 (teslimat sorumlusu seçimi) | ◐ Teslimatı kimin yaptığı kayıtlı; nakliye pazarı kapsam dışı |
+
+**Görüşmenin etkisi:** Mevcut ilan şemasının (boy, pas, sertifika) doğru alanları seçtiği teyit edildi. Yeni öneriler: kantar fişi belge türü ve "şantiyede vinç/forklift" alanı. Ödeme güveni en çok vurgulanan ihtiyaçtı, ancak ödeme entegrasyonu kapsam dışı olduğu için ileri sürüm maddesi olarak bırakıldı.
 
 ## 3. Genel tanım
 - **Roller:** SELLER (ilan açar), BUYER (arar, rezerve eder, satın alır), ADMIN (askıya alma, komisyon, platform panosu). Bir kullanıcı hem SELLER hem BUYER olabilir.
