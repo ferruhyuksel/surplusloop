@@ -62,3 +62,15 @@
 - **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-05.png` *(eklenecek)*
 - **Kod konumu:** `backend/src/test/java/com/surplusloop/e2e/`
 
+
+## AI-yusuf-06
+- **Tarih:** 2026-12-22
+- **Araç / Model:** Claude Code — Claude Sonnet 5.5
+- **Amaç:** Sunum ve ofis demosu hazırlığı: paydaş görüşmesinin projeyi neyi değiştirdiğini ve dashboard VIEW'lerinin neden var olduğunu anlamak (sorulursa açıklayabilmek).
+- **Prompt:** (1) "paydaş görüşmesi neyi değiştirdi?" (2) "dashboard'daki VIEW'ler neden var?"
+- **Yanıt özeti:** (1) Görüşme kodu değiştirmedi; ilan alanlarını ve şehir filtresini teyit etti, kantar fişi etiketi, vinç/forklift alanı ve ödeme güvenini ileri sürüm maddesi olarak çıkardı; komisyonun platform dışına kaçma riski belirtildi. (2) VIEW'ler dashboard'un diğer modüllerin Java koduna bağımlı olmadan, yalnız okuyarak toplama sorgusu yapmasını sağlıyor; 9 VIEW `R__yusuf_dashboard_views.sql` içinde, `DashboardQueryRepository` `JdbcTemplate` ile okuyor.
+- **Kullanım:** Kod yok; açıklama ve sunum hazırlığı. Yanıtlar Yusuf'un kendi cümleleriyle sunumda anlatılacak.
+- **Doğrulama:** AI, VIEW listesini ve `DashboardQueryRepository`'yi repodan okuyarak doğruladı; (1) için SRS bölüm 2 tablosu esas alındı. Yusuf'un kendi gözüyle karşılaştırması: ☐ *(yapınca işaretlenecek)*
+- **Sorun/sınırlama:** Paydaş yanıtı yalnız 1 görüşmeye dayanıyor; diğer görüşmelerle güncellenecek.
+- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-22-06a.png`, `screenshots/yusuf/2026-12-22-06b.png`
+- **Kod konumu:** `backend/src/main/resources/db/views/R__yusuf_dashboard_views.sql`, `docs/requirements/SRS.md` §2
