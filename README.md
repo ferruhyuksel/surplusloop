@@ -13,8 +13,14 @@ tarafların **satış anlaşmasını** kaydettiği ve işlemin **belgelenmiş te
 [Proje yapısı](#proje-yapısı-ve-sahiplik) · [Ekip](#ekip) · [Dokümanlar](#dokümanlar)
 
 ## Ekran görüntüleri
-> Proje sonunda eklenecek (`docs/screenshots/`): ana sayfa, arama, ilan detayı + rezervasyon paneli, anlaşma zaman
-> çizelgesi, admin dashboard, admin kullanıcı yönetimi.
+Aşağıdakiler `VITE_USE_MOCKS=true` (örnek veri) modunda alınmıştır; gerçek veriyle aynı arayüzü gösterir.
+
+| Ana sayfa | Satıcı panosu | Admin panosu |
+|---|---|---|
+| ![Ana sayfa](docs/screenshots/ana-sayfa.jpg) | ![Satıcı panosu](docs/screenshots/satici-panosu.jpg) | ![Admin panosu](docs/screenshots/admin-panosu.jpg) |
+
+> Arama, ilan detayı + rezervasyon paneli, anlaşma zaman çizelgesi ve kullanıcı yönetimi görüntüleri modül sahipleri
+> tarafından `docs/screenshots/` altına eklenecek.
 
 ## Gereksinimler
 | Araç | Sürüm |
@@ -25,6 +31,10 @@ tarafların **satış anlaşmasını** kaydettiği ve işlemin **belgelenmiş te
 | Git, IntelliJ IDEA (veya VS Code), PlantUML eklentisi | — |
 
 Maven kurmanıza gerek yok: `backend/mvnw` (Maven wrapper) kullanılır.
+
+> **JDK uyarısı:** Makinenizde varsayılan JDK 21'den yeniyse (örn. 25) Lombok derlemesi `TypeTag :: UNKNOWN` hatasıyla çöker.
+> Backend'i başlatmadan önce JDK 21'i seçin. macOS: `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` ·
+> Windows (PowerShell): `$env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-21..."`.
 
 ## Kurulum (≈ 10 dk)
 ```bash
@@ -52,7 +62,9 @@ npm run dev
 | PostgreSQL | `localhost:5432`, db `surplusloop`, kullanıcı/şifre `surplus`/`surplus` |
 
 > **Temiz kurulum testi (2026-12-17):** sıfırdan klon + boş Maven önbelleğiyle backend derleme + `npm ci` + frontend
-> derleme **≈ 2,5 dk**, `./mvnw verify` **+35 sn** (tüm testler yeşil). Araç kurulumu ve ilk Docker imaj indirmesi hariç.
+> derleme **≈ 2,5 dk** (araç kurulumu ve ilk Docker imaj indirmesi hariç). Test sayısı o günden beri arttı:
+> **2026-12-21'de `./mvnw verify` → 157 test, 0 hata, 0 atlanan, JaCoCo komut kapsamı %89** (Testcontainers nedeniyle
+> birkaç dakika sürer; Docker açık olmalı).
 
 Lokal DB bozulursa: `docker compose down -v && docker compose up -d`.
 Windows'ta `./mvnw` yerine `.\mvnw.cmd`. Sık karşılaşılan sorunlar: [`docs/setup/kurulum.md` §8](docs/setup/kurulum.md#8-sık-karşılaşılan-sorunlar).
@@ -110,7 +122,15 @@ Bu filtre **prod profilinde yoktur**.
 **Admin**
 - **Kullanıcılar** (*/admin/users*): e-posta, ad veya şirkete göre arama; *Askıya al* / *Etkinleştir*. Askıya alınan
   kullanıcı giriş yapamaz, açık oturumu da hemen kapanır. Admin kendini askıya alamaz.
-- Komisyon ayarları, dashboard ve CSV. *(TODO: Furkan, Yusuf)*
+- **Admin panosu** (*/admin/dashboard*): kullanıcı, ilan ve işlem sayıları; aylık işlem hacmi çizgi grafiği, durum ve şehir
+  dağılımı, çap bazında talep. **CSV indir** düğmesi seçilen tarih aralığındaki işlemleri `;` ayraçlı, UTF-8 (Excel uyumlu)
+  dosya olarak indirir (`GET /api/admin/reports/transactions.csv?from=YYYY-MM-DD&to=YYYY-MM-DD`, yalnızca ADMIN).
+- Komisyon ayarları. *(TODO: Furkan)*
+
+**Panolar:** Satıcı ve alıcı kendi panolarını */dashboard* sayfasında görür (iki rolü olan kullanıcıda sekmeli).
+Satıcı panosu aktif ilan, toplam/rezerve/satılan ton, bekleyen rezervasyon, tamamlanan işlem, ciro ve ödenen komisyonu
+gösterir; alıcı panosu aktif rezervasyon ve anlaşmalarını gösterir. Veriler yalnızca okunur, `db/views/R__yusuf_*.sql`
+VIEW'lerinden gelir.
 
 Her ilan, rezervasyon ve anlaşma sayfasındaki **Durum geçmişi** kutusu, kimin neyi ne zaman değiştirdiğini gösterir
 (sadece taraflar ve admin görür, kayıtlar silinemez).
