@@ -1,6 +1,6 @@
 # AI Kullanım Kaydı — Yusuf
 
-> Kural: PLAN Bölüm 18. Ekran görüntüleri Yusuf tarafından eklenecek (`screenshots/yusuf/`).
+> Kural: PLAN Bölüm 18. Ekran görüntüleri `screenshots/yusuf/` altında; yalnız AI-yusuf-06 için alındı (01–05 için alınamadı).
 
 ## AI-yusuf-01
 - **Tarih:** 2026-12-21
@@ -11,7 +11,7 @@
 - **Kullanım:** Tüm dashboard backend kodu ve testleri AI tarafından yazıldı; Yusuf inceleyip commit edecek.
 - **Doğrulama:** `./mvnw test -Dtest='Dashboard*,CsvTransaction*'` → 20/20 yeşil. KPI değerleri fixture'dan elle hesaplanıp testlere yazıldı.
 - **Sorun/sınırlama:** (1) Varsayılan JDK 25 ile Lombok derlenmedi → JDK 21 kullanıldı. (2) Çevrimdışı Maven yeterli değildi, eklentiler indirildi. (3) Frontend yalnızca `tsc`/eslint ile doğrulandı, tarayıcıda gezilmedi.
-- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-01.png` *(eklenecek)*
+- **Ekran görüntüsü:** *(alınamadı: konuşma ekran görüntüsü o gün kaydedilmedi; kayıt metni konuşma geçmişinden yazıldı. Ekran görüntülü kayıt: AI-yusuf-06)*
 - **Kod konumu:** `backend/src/main/java/com/surplusloop/dashboard/`, `backend/src/main/resources/db/views/R__yusuf_dashboard_views.sql`
 
 ## AI-yusuf-02
@@ -23,7 +23,7 @@
 - **Kullanım:** Tüm dosyalar AI üretimi.
 - **Doğrulama:** `npx tsc -b` ve `npx eslint --max-warnings 0` temiz. Görsel kontrol **yapılmadı**.
 - **Sorun/sınırlama:** Ana sayfa arama kutusu `/search?q=`'ya gider; Polat'ın sayfası `q`'yu okuyor mu doğrulanmadı.
-- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-02.png` *(eklenecek)*
+- **Ekran görüntüsü:** *(alınamadı: konuşma ekran görüntüsü o gün kaydedilmedi; kayıt metni konuşma geçmişinden yazıldı. Ekran görüntülü kayıt: AI-yusuf-06)*
 - **Kod konumu:** `frontend/src/features/dashboard/`, `frontend/src/features/home/`
 
 ## AI-yusuf-03
@@ -35,7 +35,7 @@
 - **Kullanım:** Tüm test kodu AI üretimi.
 - **Doğrulama:** 15 testten 13 çalıştı ve geçti. İlk koşuda 6 test yanlış varsayımla düştü (yayın için fotoğraf zorunlu); ikinci koşuda `@Valid`'in `@PreAuthorize`'dan önce çalıştığı bulundu (test raporu bulgu #1).
 - **Sorun/sınırlama:** AI başta yayın ön şartını (foto) atlamıştı — gerçek yanıtlar okunarak düzeltildi.
-- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-03.png` *(eklenecek)*
+- **Ekran görüntüsü:** *(alınamadı: konuşma ekran görüntüsü o gün kaydedilmedi; kayıt metni konuşma geçmişinden yazıldı. Ekran görüntülü kayıt: AI-yusuf-06)*
 - **Kod konumu:** `backend/src/test/java/com/surplusloop/e2e/`
 
 ## AI-yusuf-04
@@ -47,7 +47,7 @@
 - **Kullanım:** Tüm metinler AI taslağı; Yusuf okuyup kendi cümleleriyle düzeltmeli.
 - **Doğrulama:** FR listesi PLAN 16.1 ile, test ID'leri gerçek test sınıflarıyla karşılaştırıldı.
 - **Sorun/sınırlama:** Polat ve Furkan modülleri henüz olmadığı için izlenebilirlik satırları "hazırlanıyor".
-- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-04.png` *(eklenecek)*
+- **Ekran görüntüsü:** *(alınamadı: konuşma ekran görüntüsü o gün kaydedilmedi; kayıt metni konuşma geçmişinden yazıldı. Ekran görüntülü kayıt: AI-yusuf-06)*
 - **Kod konumu:** `docs/requirements/`, `docs/uml/yusuf-*`, `docs/test-report*`, `docs/ai-log/`, `docs/presentation/`
 
 ## AI-yusuf-05
@@ -59,7 +59,7 @@
 - **Kullanım:** Tüm test kodu AI üretimi; Yusuf inceleyip commit eder.
 - **Doğrulama:** `./mvnw verify` → 157 test, 0 hata, 0 atlanan; JaCoCo %89,4.
 - **Sorun/sınırlama:** AI, TC-E2E-07b'yi ilk yazdığında tüm stokla kurdu ve gerçek bir hata çıkardı (satılan ilan iptalden sonra `CLOSED` kalıyor). Hata gizlenmedi: test kısmi miktarla yazıldı, bulgu test raporuna (#4) eklendi.
-- **Ekran görüntüsü:** `screenshots/yusuf/2026-12-21-05.png` *(eklenecek)*
+- **Ekran görüntüsü:** *(alınamadı: konuşma ekran görüntüsü o gün kaydedilmedi; kayıt metni konuşma geçmişinden yazıldı. Ekran görüntülü kayıt: AI-yusuf-06)*
 - **Kod konumu:** `backend/src/test/java/com/surplusloop/e2e/`
 
 
